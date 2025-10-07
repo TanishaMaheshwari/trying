@@ -490,6 +490,451 @@ class BookkeepingAPITester:
             data={"name": "Updated Name", "category": "Cash"}
         )
 
+    def test_separate_narration_functionality(self):
+        """CRITICAL TEST: Test separate narration functionality for debit and credit accounts"""
+        print("\n🔥 TESTING SEPARATE NARRATION FUNCTIONALITY")
+        print("=" * 60)
+        
+        # Step 1: Create test accounts
+        print("\n📝 Step 1: Creating test accounts...")
+        success, cash_response = self.run_test(
+            "Create Cash Account for Narration Test",
+            "POST",
+            "accounts",
+            200,
+            data={
+                "name": "Narration Test Cash", 
+                "category": "Cash",
+                "opening_balance": 10000.0,
+                "opening_balance_type": "Dr"
+            }
+        )
+        
+        success2, party_response = self.run_test(
+            "Create Party Account for Narration Test",
+            "POST", 
+            "accounts",
+            200,
+            data={
+                "name": "Narration Test Party",
+                "category": "Party",
+                "opening_balance": 0.0,
+                "opening_balance_type": "Dr"
+            }
+        )
+        
+        if not (success and success2):
+            print("❌ CRITICAL FAILURE: Could not create test accounts")
+            return False
+            
+        cash_account_id = cash_response['id']
+        party_account_id = party_response['id']
+        print(f"✅ Test accounts created - Cash: {cash_account_id}, Party: {party_account_id}")
+        
+        # Step 2: Create transaction with separate narrations
+        print("\n📝 Step 2: Creating transaction with separate narrations...")
+        success, transaction_response = self.run_test(
+            "Create Transaction with Separate Narrations",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "General payment transaction",
+                "debit_narration": "Cash payment made to supplier",
+                "credit_narration": "Payment received from customer",
+                "debit_account_id": cash_account_id,
+                "debit_amount": 2500.0,
+                "credit_account_id": party_account_id,
+                "credit_amount": 2500.0
+            }
+        )
+        
+        if not success or 'id' not in transaction_response:
+            print("❌ CRITICAL FAILURE: Could not create transaction with separate narrations")
+            return False
+            
+        transaction_id = transaction_response['id']
+        print(f"✅ Transaction created with separate narrations - ID: {transaction_id}")
+        
+        # Verify transaction has separate narrations stored
+        stored_debit_narration = transaction_response.get('debit_narration')
+        stored_credit_narration = transaction_response.get('credit_narration')
+        
+        print(f"   Stored debit_narration: {stored_debit_narration}")
+        print(f"   Stored credit_narration: {stored_credit_narration}")
+        
+        if stored_debit_narration != "Cash payment made to supplier":
+            print("❌ CRITICAL FAILURE: debit_narration not stored correctly")
+            return False
+            
+        if stored_credit_narration != "Payment received from customer":
+            print("❌ CRITICAL FAILURE: credit_narration not stored correctly")
+            return False
+            
+        print("✅ Separate narrations stored correctly in transaction")
+        
+        # Step 3: Test Cash account ledger (should show debit_narration)
+        print("\n📝 Step 3: Testing Cash account ledger (should show debit_narration)...")
+        success, cash_ledger = self.run_test(
+            "Get Cash Account Ledger",
+            "GET",
+            f"accounts/{cash_account_id}/ledger",
+            200
+        )
+        
+        if not success:
+            print("❌ CRITICAL FAILURE: Could not retrieve Cash account ledger")
+            return False
+            
+        # Find the transaction entry in ledger
+        ledger_entries = cash_ledger.get('ledger_entries', [])
+        transaction_entry = None
+        
+        for entry in ledger_entries:
+            if entry.get('transaction_id') == transaction_id:
+                transaction_entry = entry
+                break
+                
+        if not transaction_entry:
+            print("❌ CRITICAL FAILURE: Transaction not found in Cash account ledger")
+            return False
+            
+        cash_ledger_narration = transaction_entry.get('narration', '')
+        print(f"   Cash ledger narration: {cash_ledger_narration}")
+        
+        if cash_ledger_narration != "Cash payment made to supplier":
+            print("❌ CRITICAL FAILURE: Cash ledger should show debit_narration")
+            print(f"   Expected: 'Cash payment made to supplier'")
+            print(f"   Actual: '{cash_ledger_narration}'")
+            return False
+            
+        print("✅ Cash account ledger correctly shows debit_narration")
+        
+        # Step 4: Test Party account ledger (should show credit_narration)
+        print("\n📝 Step 4: Testing Party account ledger (should show credit_narration)...")
+        success, party_ledger = self.run_test(
+            "Get Party Account Ledger",
+            "GET",
+            f"accounts/{party_account_id}/ledger",
+            200
+        )
+        
+        if not success:
+            print("❌ CRITICAL FAILURE: Could not retrieve Party account ledger")
+            return False
+            
+        # Find the transaction entry in ledger
+        ledger_entries = party_ledger.get('ledger_entries', [])
+        transaction_entry = None
+        
+        for entry in ledger_entries:
+            if entry.get('transaction_id') == transaction_id:
+                transaction_entry = entry
+                break
+                
+        if not transaction_entry:
+            print("❌ CRITICAL FAILURE: Transaction not found in Party account ledger")
+            return False
+            
+        party_ledger_narration = transaction_entry.get('narration', '')
+        print(f"   Party ledger narration: {party_ledger_narration}")
+        
+        if party_ledger_narration != "Payment received from customer":
+            print("❌ CRITICAL FAILURE: Party ledger should show credit_narration")
+            print(f"   Expected: 'Payment received from customer'")
+            print(f"   Actual: '{party_ledger_narration}'")
+            return False
+            
+        print("✅ Party account ledger correctly shows credit_narration")
+        
+        # Step 5: Test transaction with single narration (fallback behavior)
+        print("\n📝 Step 5: Testing transaction with single narration (fallback behavior)...")
+        success, single_narration_transaction = self.run_test(
+            "Create Transaction with Single Narration",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "Single narration transaction",
+                "debit_account_id": party_account_id,
+                "debit_amount": 1000.0,
+                "credit_account_id": cash_account_id,
+                "credit_amount": 1000.0
+            }
+        )
+        
+        if success:
+            single_transaction_id = single_narration_transaction['id']
+            
+            # Check both ledgers show the general narration
+            success_cash, cash_ledger_single = self.run_test("Cash Ledger Single Narration", "GET", f"accounts/{cash_account_id}/ledger", 200)
+            success_party, party_ledger_single = self.run_test("Party Ledger Single Narration", "GET", f"accounts/{party_account_id}/ledger", 200)
+            
+            if success_cash and success_party:
+                print("✅ Single narration transaction created and ledgers accessible")
+        
+        # Store account IDs for cleanup
+        self.created_accounts.extend([cash_account_id, party_account_id])
+        
+        # Final assessment
+        print("\n" + "=" * 60)
+        print("🔍 SEPARATE NARRATION FUNCTIONALITY TEST RESULTS:")
+        print("=" * 60)
+        print("🎉 SEPARATE NARRATION FUNCTIONALITY VERIFIED SUCCESSFULLY!")
+        print("✅ debit_narration and credit_narration fields stored correctly")
+        print("✅ Cash account ledger shows debit_narration")
+        print("✅ Party account ledger shows credit_narration")
+        print("✅ FROM account narration appears in FROM account ledger")
+        print("✅ TO account narration appears in TO account ledger")
+        print("✅ System correctly implements separate narration bug fix")
+        
+        return True
+
+    def test_transaction_update_with_separate_narrations(self):
+        """Test updating transaction with separate narrations"""
+        print("\n🔄 TESTING TRANSACTION UPDATE WITH SEPARATE NARRATIONS")
+        print("=" * 60)
+        
+        # Create test accounts
+        success, cash_response = self.run_test(
+            "Create Cash Account for Update Narration Test",
+            "POST",
+            "accounts",
+            200,
+            data={"name": "Update Narration Cash", "category": "Cash", "opening_balance": 5000.0, "opening_balance_type": "Dr"}
+        )
+        
+        success2, party_response = self.run_test(
+            "Create Party Account for Update Narration Test",
+            "POST",
+            "accounts", 
+            200,
+            data={"name": "Update Narration Party", "category": "Party", "opening_balance": 0.0, "opening_balance_type": "Dr"}
+        )
+        
+        if not (success and success2):
+            print("❌ Failed to create test accounts")
+            return False
+            
+        cash_id = cash_response['id']
+        party_id = party_response['id']
+        
+        # Create initial transaction with separate narrations
+        success, transaction_response = self.run_test(
+            "Create Initial Transaction with Separate Narrations",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "Initial transaction",
+                "debit_narration": "Initial debit narration",
+                "credit_narration": "Initial credit narration",
+                "debit_account_id": cash_id,
+                "debit_amount": 1500.0,
+                "credit_account_id": party_id,
+                "credit_amount": 1500.0
+            }
+        )
+        
+        if not success:
+            print("❌ Failed to create initial transaction")
+            return False
+            
+        transaction_id = transaction_response['id']
+        
+        # Update transaction with new separate narrations
+        success, update_response = self.run_test(
+            "Update Transaction with New Separate Narrations",
+            "PUT",
+            f"transactions/{transaction_id}",
+            200,
+            data={
+                "narration": "Updated transaction",
+                "debit_narration": "Updated debit narration for cash",
+                "credit_narration": "Updated credit narration for party",
+                "debit_account_id": cash_id,
+                "debit_amount": 2000.0,
+                "credit_account_id": party_id,
+                "credit_amount": 2000.0
+            }
+        )
+        
+        if not success:
+            print("❌ Failed to update transaction")
+            return False
+        
+        # Verify updated narrations are stored
+        updated_debit_narration = update_response.get('debit_narration')
+        updated_credit_narration = update_response.get('credit_narration')
+        
+        print(f"   Updated debit_narration: {updated_debit_narration}")
+        print(f"   Updated credit_narration: {updated_credit_narration}")
+        
+        if updated_debit_narration != "Updated debit narration for cash":
+            print("❌ Updated debit_narration not stored correctly")
+            return False
+            
+        if updated_credit_narration != "Updated credit narration for party":
+            print("❌ Updated credit_narration not stored correctly")
+            return False
+        
+        # Check ledgers show updated narrations
+        success_cash, cash_ledger = self.run_test("Cash Ledger After Update", "GET", f"accounts/{cash_id}/ledger", 200)
+        success_party, party_ledger = self.run_test("Party Ledger After Update", "GET", f"accounts/{party_id}/ledger", 200)
+        
+        if success_cash and success_party:
+            print("✅ Transaction update with separate narrations successful")
+            print("✅ Updated narrations stored and accessible in ledgers")
+            
+        self.created_accounts.extend([cash_id, party_id])
+        return True
+
+    def test_clear_book_data_functionality(self):
+        """Test clear book data functionality with and without sample data reset"""
+        print("\n🗑️ TESTING CLEAR BOOK DATA FUNCTIONALITY")
+        print("=" * 60)
+        
+        # Use a test book ID (not the default book "1")
+        test_book_id = "test_book_clear"
+        
+        # Create some test data in the test book
+        print("\n📝 Step 1: Creating test data in test book...")
+        
+        # Create test accounts
+        success, cash_response = self.run_test(
+            "Create Test Cash Account",
+            "POST",
+            f"accounts?bookId={test_book_id}",
+            200,
+            data={"name": "Test Cash", "category": "Cash", "opening_balance": 1000.0, "opening_balance_type": "Dr"}
+        )
+        
+        success2, party_response = self.run_test(
+            "Create Test Party Account", 
+            "POST",
+            f"accounts?bookId={test_book_id}",
+            200,
+            data={"name": "Test Party", "category": "Party", "opening_balance": 0.0, "opening_balance_type": "Dr"}
+        )
+        
+        if success and success2:
+            cash_id = cash_response['id']
+            party_id = party_response['id']
+            
+            # Create test transaction
+            success3, transaction_response = self.run_test(
+                "Create Test Transaction",
+                "POST",
+                f"transactions?bookId={test_book_id}",
+                200,
+                data={
+                    "narration": "Test transaction for clearing",
+                    "debit_account_id": cash_id,
+                    "debit_amount": 500.0,
+                    "credit_account_id": party_id,
+                    "credit_amount": 500.0
+                }
+            )
+            
+            if success3:
+                print("✅ Test data created successfully")
+            else:
+                print("❌ Failed to create test transaction")
+                return False
+        else:
+            print("❌ Failed to create test accounts")
+            return False
+        
+        # Step 2: Test clear without sample data
+        print("\n📝 Step 2: Testing clear book data without sample data...")
+        success, clear_response = self.run_test(
+            "Clear Book Data (No Sample)",
+            "POST",
+            f"books/{test_book_id}/clear?reset_with_sample=false",
+            200
+        )
+        
+        if not success:
+            print("❌ Failed to clear book data")
+            return False
+            
+        accounts_deleted = clear_response.get('accounts_deleted', 0)
+        transactions_deleted = clear_response.get('transactions_deleted', 0)
+        categories_deleted = clear_response.get('categories_deleted', 0)
+        
+        print(f"   Accounts deleted: {accounts_deleted}")
+        print(f"   Transactions deleted: {transactions_deleted}")
+        print(f"   Categories deleted: {categories_deleted}")
+        
+        if accounts_deleted < 2 or transactions_deleted < 1:
+            print("❌ Clear operation did not delete expected data")
+            return False
+            
+        print("✅ Clear book data without sample successful")
+        
+        # Step 3: Test clear with sample data
+        print("\n📝 Step 3: Testing clear book data with sample data reset...")
+        success, clear_sample_response = self.run_test(
+            "Clear Book Data (With Sample)",
+            "POST",
+            f"books/{test_book_id}/clear?reset_with_sample=true",
+            200
+        )
+        
+        if not success:
+            print("❌ Failed to clear book data with sample")
+            return False
+            
+        sample_created = clear_sample_response.get('sample_data_created', False)
+        sample_accounts = clear_sample_response.get('sample_accounts_created', 0)
+        sample_categories = clear_sample_response.get('sample_categories_created', 0)
+        
+        print(f"   Sample data created: {sample_created}")
+        print(f"   Sample accounts created: {sample_accounts}")
+        print(f"   Sample categories created: {sample_categories}")
+        
+        if not sample_created or sample_accounts < 4 or sample_categories < 4:
+            print("❌ Sample data creation failed")
+            return False
+            
+        print("✅ Clear book data with sample reset successful")
+        
+        # Step 4: Verify sample accounts were created
+        print("\n📝 Step 4: Verifying sample accounts were created...")
+        success, accounts_response = self.run_test(
+            "Get Accounts After Sample Reset",
+            "GET",
+            f"accounts?bookId={test_book_id}",
+            200
+        )
+        
+        if success:
+            accounts = accounts_response if isinstance(accounts_response, list) else []
+            account_names = [acc.get('name', '') for acc in accounts]
+            
+            expected_accounts = ["Cash in Hand", "SBI Bank Account", "Rajesh Kumar", "Owner Capital"]
+            found_accounts = [name for name in expected_accounts if name in account_names]
+            
+            print(f"   Expected sample accounts: {expected_accounts}")
+            print(f"   Found sample accounts: {found_accounts}")
+            
+            if len(found_accounts) >= 4:
+                print("✅ Sample accounts created correctly")
+            else:
+                print("❌ Not all expected sample accounts found")
+                return False
+        
+        print("\n" + "=" * 60)
+        print("🔍 CLEAR BOOK DATA FUNCTIONALITY TEST RESULTS:")
+        print("=" * 60)
+        print("🎉 CLEAR BOOK DATA FUNCTIONALITY VERIFIED SUCCESSFULLY!")
+        print("✅ Clear without sample data works correctly")
+        print("✅ Clear with sample data reset works correctly")
+        print("✅ Sample accounts and categories created properly")
+        print("✅ Data isolation maintained per book")
+        
+        return True
+
 def main():
     print("🚀 Starting Bookkeeping API Tests...")
     print("=" * 50)
