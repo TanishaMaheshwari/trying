@@ -1139,7 +1139,13 @@ const AccountsPage = () => {
   useEffect(() => {
     fetchAccounts();
     fetchCategories();
-  }, []);
+    
+    // Handle URL parameters
+    const categoryParam = searchParams.get('category');
+    if (categoryParam) {
+      setFilterBy(categoryParam);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     handleFilterAndSort();
