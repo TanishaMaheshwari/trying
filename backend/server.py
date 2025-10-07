@@ -312,6 +312,22 @@ async def get_transactions(limit: int = 100, bookId: str = "1"):
     transactions = await db.transactions.find({"bookId": bookId}).sort("date", -1).limit(limit).to_list(length=None)
     return [Transaction(**parse_from_mongo(transaction)) for transaction in transactions]
 
+# Update transaction confirmation level
+@api_router.patch("/transactions/{transaction_id}/confirmation")
+async def update_transaction_confirmation(transaction_id: str, confirmation_level: int):
+    if confirmation_level not in [0, 1, 2, 3]:
+        raise HTTPException(status_code=400, detail="Confirmation level must be 0, 1, 2, or 3")
+    
+    result = await db.transactions.update_one(
+        {"id": transaction_id},
+        {"$set": {"confirmation_level": confirmation_level}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    
+    return {"message": "Transaction confirmation level updated", "confirmation_level": confirmation_level}
+
 @api_router.get("/transactions/{transaction_id}", response_model=Transaction)
 async def get_transaction(transaction_id: str):
     transaction = await db.transactions.find_one({"id": transaction_id})
