@@ -614,13 +614,32 @@ const AddTransaction = () => {
     }
 
     try {
-      await axios.post(`${API}/transactions`, {
-        ...formData,
+      const transactionData = {
+        narration: formData.narration,
+        debit_narration: formData.debit_narration || formData.narration,
+        credit_narration: formData.credit_narration || formData.narration,
+        debit_account_id: formData.debit_account_id,
         debit_amount: parseFloat(formData.debit_amount),
-        credit_amount: parseFloat(formData.credit_amount)
+        credit_account_id: formData.credit_account_id,
+        credit_amount: parseFloat(formData.credit_amount),
+        bookId: GlobalState.activeBookId || '1'
+      };
+      
+      await axios.post(`${API}/transactions`, transactionData);
+      
+      // Reset form for new entry instead of navigating away
+      setFormData({
+        narration: '',
+        debit_narration: '',
+        credit_narration: '',
+        debit_account_id: '',
+        debit_amount: '',
+        credit_account_id: '',
+        credit_amount: '',
+        use_dual_narration: false
       });
       
-      navigate('/');
+      alert('Transaction saved successfully! You can add another transaction.');
     } catch (error) {
       console.error('Error creating transaction:', error);
       alert('Error creating transaction');
