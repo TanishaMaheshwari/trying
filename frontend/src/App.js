@@ -2027,9 +2027,13 @@ const SettingsPage = () => {
 // Transactions List Component
 const TransactionsPage = () => {
   const [transactions, setTransactions] = useState([]);
+  const [filteredTransactions, setFilteredTransactions] = useState([]);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [accounts, setAccounts] = useState([]);
+  const [sortBy, setSortBy] = useState('recent');
+  const [filterBy, setFilterBy] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
   const [editFormData, setEditFormData] = useState({
     narration: '',
     debit_account_id: '',
@@ -2044,6 +2048,10 @@ const TransactionsPage = () => {
     fetchTransactions();
     fetchAccounts();
   }, []);
+
+  useEffect(() => {
+    handleFilterAndSort();
+  }, [transactions, sortBy, filterBy, searchTerm]);
 
   const fetchTransactions = async () => {
     try {
