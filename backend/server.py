@@ -151,8 +151,11 @@ async def delete_category(category_id: str):
 
 # Account Routes
 @api_router.post("/accounts", response_model=Account)
-async def create_account(account_data: AccountCreate):
+async def create_account(account_data: AccountCreate, bookId: str = "1"):
     account_dict = account_data.dict()
+    
+    # Add book ID
+    account_dict['bookId'] = bookId
     
     # Apply opening balance to current balance based on type
     if account_data.opening_balance_type == "Dr":
