@@ -60,7 +60,7 @@ const GlobalState = {
 // BookSelector component
 const BookSelector = () => {
   const [books, setBooks] = useState(GlobalState.books);
-  const [activeBook, setActiveBook] = useState(GlobalState.activeBook);
+  const [activeBook, setActiveBook] = useState(localStorage.getItem('activeBook') || GlobalState.activeBook);
   const [showCreateBook, setShowCreateBook] = useState(false);
   const [newBookName, setNewBookName] = useState('');
 
