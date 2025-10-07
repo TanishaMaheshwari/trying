@@ -1219,6 +1219,35 @@ const AccountsPage = () => {
                 </SelectContent>
               </Select>
             </div>
+            <div className="grid grid-cols-3 gap-2">
+              <div className="col-span-2">
+                <Label htmlFor="edit-opening-balance">Opening Balance</Label>
+                <Input
+                  id="edit-opening-balance"
+                  type="number"
+                  step="0.01"
+                  placeholder="0.00"
+                  value={editFormData.opening_balance || ''}
+                  onChange={(e) => setEditFormData(prev => ({ ...prev, opening_balance: e.target.value }))}
+                  data-testid="edit-opening-balance-input"
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-balance-type">Type</Label>
+                <Select 
+                  value={editFormData.opening_balance_type || 'Dr'} 
+                  onValueChange={(value) => setEditFormData(prev => ({ ...prev, opening_balance_type: value }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Dr">Dr</SelectItem>
+                    <SelectItem value="Cr">Cr</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
             <div className="flex gap-2">
               <Button onClick={handleUpdateAccount} className="flex-1" data-testid="save-account-changes-btn">
                 Save Changes
