@@ -455,10 +455,7 @@ async def get_summary():
         total_transactions=total_transactions
     )
 
-# Categories Route
-@api_router.get("/categories")
-async def get_categories():
-    return {"categories": [category.value for category in AccountCategory]}
+# Legacy categories endpoint removed (now using /api/categories with full CRUD)
 
 # Root route
 @api_router.get("/")
