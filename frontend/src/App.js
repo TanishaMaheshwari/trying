@@ -46,11 +46,23 @@ const CustomNavLink = ({ to, children, ...props }) => {
 const Dashboard = () => {
   const [summary, setSummary] = useState(null);
   const [recentTransactions, setRecentTransactions] = useState([]);
+  const [editingTransaction, setEditingTransaction] = useState(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [accounts, setAccounts] = useState([]);
+  const [editFormData, setEditFormData] = useState({
+    narration: '',
+    debit_account_id: '',
+    debit_amount: '',
+    credit_account_id: '',
+    credit_amount: ''
+  });
+  const [deleteConfirmTransaction, setDeleteConfirmTransaction] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchSummary();
     fetchRecentTransactions();
+    fetchAccounts();
   }, []);
 
   const fetchSummary = async () => {
@@ -71,6 +83,74 @@ const Dashboard = () => {
     }
   };
 
+  const fetchAccounts = async () => {
+    try {
+      const response = await axios.get(`${API}/accounts`);
+      setAccounts(response.data);
+    } catch (error) {
+      console.error('Error fetching accounts:', error);
+    }
+  };
+
+  const handleEditTransaction = (transaction) => {
+    const debitEntry = transaction.entries.find(e => e.debit_amount > 0);
+    const creditEntry = transaction.entries.find(e => e.credit_amount > 0);
+    
+    setEditingTransaction(transaction);
+    setEditFormData({
+      narration: transaction.narration,
+      debit_account_id: debitEntry?.account_id || '',
+      debit_amount: debitEntry?.debit_amount || '',
+      credit_account_id: creditEntry?.account_id || '',
+      credit_amount: creditEntry?.credit_amount || ''
+    });
+    setShowEditDialog(true);
+  };
+
+  const handleUpdateTransaction = async () => {
+    try {
+      await axios.put(`${API}/transactions/${editingTransaction.id}`, {
+        ...editFormData,
+        debit_amount: parseFloat(editFormData.debit_amount),
+        credit_amount: parseFloat(editFormData.credit_amount)
+      });
+      setShowEditDialog(false);
+      setEditingTransaction(null);
+      fetchRecentTransactions();
+      fetchSummary();
+    } catch (error) {
+      console.error('Error updating transaction:', error);
+      alert('Error updating transaction');
+    }
+  };
+
+  const handleDeleteTransaction = async (transactionId) => {
+    try {
+      await axios.delete(`${API}/transactions/${transactionId}`);
+      setDeleteConfirmTransaction(null);
+      fetchRecentTransactions();
+      fetchSummary();
+    } catch (error) {
+      console.error('Error deleting transaction:', error);
+      alert('Error deleting transaction');
+    }
+  };
+
+  const handleInputChange = (field, value) => {
+    setEditFormData(prev => {
+      const updated = { ...prev, [field]: value };
+      
+      // Auto-sync amounts
+      if (field === 'debit_amount') {
+        updated.credit_amount = value;
+      } else if (field === 'credit_amount') {
+        updated.debit_amount = value;
+      }
+      
+      return updated;
+    });
+  };
+
   if (!summary) {
     return <div className="flex justify-center items-center h-64">Loading...</div>;
   }
@@ -80,8 +160,7 @@ const Dashboard = () => {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-4xl font-bold text-slate-900">Account Dashboard</h1>
-          <p className="text-slate-600 mt-2">Manage your bookkeeping and transactions</p>
+          <h1 className="text-4xl font-bold text-slate-900">NS Cashbook</h1>
         </div>
         <Button 
           onClick={() => navigate('/add-transaction')} 
