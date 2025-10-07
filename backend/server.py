@@ -291,6 +291,12 @@ async def create_transaction(transaction_data: TransactionCreate, bookId: str = 
 
 @api_router.get("/transactions", response_model=List[Transaction])
 async def get_transactions(limit: int = 100, bookId: str = "1"):
+    # First migrate any transactions without bookId to book "1" 
+    await db.transactions.update_many(
+        {"bookId": {"$exists": False}},
+        {"$set": {"bookId": "1"}}
+    )
+    
     transactions = await db.transactions.find({"bookId": bookId}).sort("date", -1).limit(limit).to_list(length=None)
     return [Transaction(**parse_from_mongo(transaction)) for transaction in transactions]
 
