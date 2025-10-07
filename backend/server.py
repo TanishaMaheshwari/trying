@@ -226,7 +226,7 @@ async def delete_account(account_id: str):
 
 # Transaction Routes
 @api_router.post("/transactions", response_model=Transaction)
-async def create_transaction(transaction_data: TransactionCreate):
+async def create_transaction(transaction_data: TransactionCreate, bookId: str = "1"):
     # Validate accounts exist
     debit_account = await db.accounts.find_one({"id": transaction_data.debit_account_id})
     credit_account = await db.accounts.find_one({"id": transaction_data.credit_account_id})
