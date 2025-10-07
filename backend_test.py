@@ -365,7 +365,109 @@ class BookkeepingAPITester:
         # Store account IDs for cleanup
         self.created_accounts.extend([cash_account_id, party_account_id])
         
-        return overall_success
+    def test_update_transaction_balance_calculation(self):
+        """Test that update transaction also maintains correct balance calculations"""
+        print("\n🔄 TESTING UPDATE TRANSACTION BALANCE CALCULATION")
+        print("=" * 60)
+        
+        # Create test accounts
+        success, cash_response = self.run_test(
+            "Create Cash Account for Update Test",
+            "POST",
+            "accounts",
+            200,
+            data={"name": "Update Test Cash", "category": "Cash", "opening_balance": 3000.0, "opening_balance_type": "Dr"}
+        )
+        
+        success2, party_response = self.run_test(
+            "Create Party Account for Update Test", 
+            "POST",
+            "accounts",
+            200,
+            data={"name": "Update Test Party", "category": "Party", "opening_balance": 0.0, "opening_balance_type": "Dr"}
+        )
+        
+        if not (success and success2):
+            print("❌ Failed to create test accounts")
+            return False
+            
+        cash_id = cash_response['id']
+        party_id = party_response['id']
+        
+        # Create initial transaction: Cash → Party (₹1000)
+        success, transaction_response = self.run_test(
+            "Create Initial Transaction",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "Initial transaction",
+                "debit_account_id": cash_id,
+                "debit_amount": 1000.0,
+                "credit_account_id": party_id,
+                "credit_amount": 1000.0
+            }
+        )
+        
+        if not success:
+            print("❌ Failed to create initial transaction")
+            return False
+            
+        transaction_id = transaction_response['id']
+        
+        # Check balances after initial transaction
+        success_cash, cash_check1 = self.run_test("Check Cash After Initial", "GET", f"accounts/{cash_id}", 200)
+        success_party, party_check1 = self.run_test("Check Party After Initial", "GET", f"accounts/{party_id}", 200)
+        
+        if success_cash and success_party:
+            print(f"   After initial transaction:")
+            print(f"   Cash: ₹{cash_check1.get('current_balance', 0)} (expected: ₹2000)")
+            print(f"   Party: ₹{party_check1.get('current_balance', 0)} (expected: ₹1000)")
+        
+        # Update transaction: Change amount to ₹1500
+        success, update_response = self.run_test(
+            "Update Transaction Amount",
+            "PUT",
+            f"transactions/{transaction_id}",
+            200,
+            data={
+                "narration": "Updated transaction",
+                "debit_account_id": cash_id,
+                "debit_amount": 1500.0,
+                "credit_account_id": party_id,
+                "credit_amount": 1500.0
+            }
+        )
+        
+        if not success:
+            print("❌ Failed to update transaction")
+            return False
+        
+        # Check balances after update
+        success_cash, cash_check2 = self.run_test("Check Cash After Update", "GET", f"accounts/{cash_id}", 200)
+        success_party, party_check2 = self.run_test("Check Party After Update", "GET", f"accounts/{party_id}", 200)
+        
+        if success_cash and success_party:
+            final_cash = cash_check2.get('current_balance', 0)
+            final_party = party_check2.get('current_balance', 0)
+            
+            print(f"   After update transaction:")
+            print(f"   Cash: ₹{final_cash} (expected: ₹1500)")
+            print(f"   Party: ₹{final_party} (expected: ₹1500)")
+            
+            # Verify correct balances
+            cash_correct = abs(final_cash - 1500.0) < 0.01
+            party_correct = abs(final_party - 1500.0) < 0.01
+            
+            if cash_correct and party_correct:
+                print("✅ Update transaction balance calculation CORRECT")
+                self.created_accounts.extend([cash_id, party_id])
+                return True
+            else:
+                print("❌ Update transaction balance calculation INCORRECT")
+                return False
+        
+        return False
 
     def test_delete_nonexistent_account(self):
         """Test deleting non-existent account (should fail)"""
