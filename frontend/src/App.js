@@ -1301,16 +1301,37 @@ function App() {
         <div className="container mx-auto px-4 py-8">
           {/* Navigation */}
           <nav className="mb-8">
-            <div className="flex gap-4 flex-wrap">
-              <Link to="/" className="text-emerald-600 hover:text-emerald-700 font-medium" data-testid="nav-dashboard">
-                Dashboard
-              </Link>
-              <Link to="/accounts" className="text-slate-600 hover:text-slate-700 font-medium" data-testid="nav-accounts">
-                Accounts
-              </Link>
-              <Link to="/transactions" className="text-slate-600 hover:text-slate-700 font-medium" data-testid="nav-transactions">
-                All Transactions
-              </Link>
+            <div className="flex justify-between items-center">
+              <div className="flex gap-4 flex-wrap">
+                <NavLink to="/" className="font-medium" data-testid="nav-dashboard">
+                  Dashboard
+                </NavLink>
+                <NavLink to="/accounts" className="font-medium" data-testid="nav-accounts">
+                  Accounts
+                </NavLink>
+                <NavLink to="/transactions" className="font-medium" data-testid="nav-transactions">
+                  All Transactions
+                </NavLink>
+                <NavLink to="/categories" className="font-medium" data-testid="nav-categories">
+                  Categories
+                </NavLink>
+                <NavLink to="/settings" className="font-medium" data-testid="nav-settings">
+                  Settings
+                </NavLink>
+              </div>
+              
+              {/* Multi-Book Selector */}
+              <div className="flex items-center gap-2">
+                <Select value="ns-cashbook" onValueChange={() => {}}>
+                  <SelectTrigger className="w-40">
+                    <SelectValue placeholder="Select Book" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ns-cashbook">NS Cashbook</SelectItem>
+                    <SelectItem value="add-new">+ Add New Book</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </nav>
 
