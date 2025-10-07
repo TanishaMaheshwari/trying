@@ -119,15 +119,18 @@ backend:
 
   - task: "Double-entry bookkeeping engine"
     implemented: true
-    working: true
+    working: false
     file: "backend/server.py"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: false
     status_history:
         - working: true
           agent: "main"
           comment: "Perfect balance validation implemented - Debit always equals Credit with real-time balance updates"
+        - working: false
+          agent: "testing"
+          comment: "CRITICAL ISSUE: Balance calculation logic is incorrect. When creating transaction FROM Cash TO Party (₹1000), Cash balance INCREASES by ₹1000 instead of DECREASING. Root cause: Line 294 in server.py uses += instead of -= for debit account balance. This violates basic accounting principles where money going OUT of an account should DECREASE the balance."
 
   - task: "Account management system"
     implemented: true
