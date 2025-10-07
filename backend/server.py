@@ -98,10 +98,57 @@ def parse_from_mongo(item):
         item['created_at'] = datetime.fromisoformat(item['created_at'].replace('Z', '+00:00'))
     return item
 
+# Account Categories Routes
+@api_router.post("/categories", response_model=AccountCategory)
+async def create_category(category_data: AccountCategoryCreate):
+    category = AccountCategory(**category_data.dict())
+    category_dict = prepare_for_mongo(category.dict())
+    await db.categories.insert_one(category_dict)
+    return category
+
+@api_router.get("/categories", response_model=List[AccountCategory])
+async def get_categories():
+    # Get custom categories from database
+    custom_categories = await db.categories.find().to_list(length=None)
+    categories = [AccountCategory(**parse_from_mongo(cat)) for cat in custom_categories]
+    
+    # Add default categories if they don't exist
+    default_cats = ["Capital", "Party", "Cash", "Other"]
+    existing_names = [cat.name for cat in categories]
+    
+    for default_cat in default_cats:
+        if default_cat not in existing_names:
+            default_category = AccountCategory(name=default_cat)
+            categories.append(default_category)
+    
+    return categories
+
+@api_router.delete("/categories/{category_id}")
+async def delete_category(category_id: str):
+    # Check if category is used by any accounts
+    account_count = await db.accounts.count_documents({"category": category_id})
+    if account_count > 0:
+        raise HTTPException(status_code=400, detail="Cannot delete category with existing accounts")
+    
+    category = await db.categories.find_one({"id": category_id})
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    
+    await db.categories.delete_one({"id": category_id})
+    return {"message": "Category deleted successfully"}
+
 # Account Routes
 @api_router.post("/accounts", response_model=Account)
 async def create_account(account_data: AccountCreate):
-    account = Account(**account_data.dict())
+    account_dict = account_data.dict()
+    
+    # Apply opening balance to current balance based on type
+    if account_data.opening_balance_type == "Dr":
+        account_dict['current_balance'] = account_data.opening_balance
+    else:  # Cr
+        account_dict['current_balance'] = -account_data.opening_balance
+    
+    account = Account(**account_dict)
     account_dict = prepare_for_mongo(account.dict())
     await db.accounts.insert_one(account_dict)
     return account
