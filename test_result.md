@@ -274,6 +274,30 @@ frontend:
           agent: "main"
           comment: "Complete transaction history, PDF/Image export with customer privacy protection"
 
+  - task: "Dashboard enhancement"
+    implemented: false
+    working: false
+    file: "frontend/src/App.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Enhance dashboard with better layout, additional analytics, charts, and improved visual design."
+
+  - task: "Separate narration display fix"
+    implemented: false
+    working: false
+    file: "frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Fix transaction list and ledger display to show account-specific narration instead of general narration when dual narration is used."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
