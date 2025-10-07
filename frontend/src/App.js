@@ -726,7 +726,7 @@ const AddTransaction = () => {
                     }));
                   }}
                 />
-                <Label htmlFor="dual-narration">Use separate narration for debit and credit accounts</Label>
+                <Label htmlFor="dual-narration">Use separate narration for from and to accounts</Label>
               </div>
               
               {!formData.use_dual_narration ? (
