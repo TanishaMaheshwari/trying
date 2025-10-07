@@ -879,7 +879,7 @@ const AddTransaction = () => {
               // Split Entry Mode
               <div className="space-y-6">
                 <Card className="p-4 border-blue-200 bg-blue-50">
-                  <h3 className="font-semibold text-blue-800 mb-4">Debit Accounts</h3>
+                  <h3 className="font-semibold text-blue-800 mb-4">From Accounts</h3>
                   {formData.split_entries.filter(entry => entry.type === 'debit').map((entry, index) => (
                     <div key={index} className="grid grid-cols-3 gap-2 mb-2">
                       <Select value={entry.account_id} onValueChange={(value) => updateSplitEntry(index, 'account_id', value)}>
