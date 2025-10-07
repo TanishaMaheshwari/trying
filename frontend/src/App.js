@@ -718,10 +718,10 @@ const AddTransaction = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-8">
-      <div className="flex justify-between items-center">
-        <h1 className="text-4xl font-bold text-slate-900">Add Transaction</h1>
-        <Button variant="outline" onClick={() => navigate('/')} data-testid="back-to-dashboard-btn">
+    <div className="max-w-2xl mx-auto space-y-4 sm:space-y-8 px-2 sm:px-0">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">Add Transaction</h1>
+        <Button variant="outline" onClick={() => navigate('/')} data-testid="back-to-dashboard-btn" className="w-full sm:w-auto">
           ← Back to Dashboard
         </Button>
       </div>
