@@ -156,18 +156,91 @@ input:focus, select:focus, textarea:focus {
   }
 }
 
-/* Responsive design helpers */
+/* Enhanced Mobile Responsiveness */
 @media (max-width: 768px) {
   .container {
-    padding: 1rem;
+    padding: 0.5rem;
   }
   
   h1 {
-    font-size: 2rem;
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+  
+  h2 {
+    font-size: 1.5rem;
   }
   
   .grid-responsive {
     grid-template-columns: 1fr;
+  }
+  
+  /* Mobile-optimized card spacing */
+  .card {
+    margin-bottom: 1rem;
+  }
+  
+  /* Improved touch targets for mobile */
+  button {
+    min-height: 44px;
+    padding: 0.75rem 1rem;
+  }
+  
+  /* Mobile table improvements */
+  .table-mobile {
+    font-size: 0.875rem;
+  }
+  
+  /* Better mobile form inputs */
+  input, select, textarea {
+    font-size: 16px; /* Prevents zoom on iOS */
+    min-height: 44px;
+  }
+  
+  /* Mobile navigation improvements */
+  .mobile-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: rgba(248, 250, 252, 0.95);
+    backdrop-filter: blur(10px);
+  }
+}
+
+/* Tablet specific styles */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .container {
+    padding: 1rem;
+  }
+  
+  /* Tablet-optimized grid layouts */
+  .grid-cols-tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Enhanced touch interactions */
+@media (hover: none) and (pointer: coarse) {
+  /* Touch device specific styles */
+  button:hover {
+    transform: none; /* Disable hover transforms on touch devices */
+  }
+  
+  .card:hover {
+    box-shadow: inherit; /* Disable hover shadows on touch devices */
+  }
+  
+  /* Larger click targets for touch */
+  .touch-target {
+    min-height: 48px;
+    min-width: 48px;
+  }
+}
+
+/* Dark mode support for mobile */
+@media (prefers-color-scheme: dark) {
+  .mobile-nav {
+    background-color: rgba(15, 23, 42, 0.95);
   }
 }
 
