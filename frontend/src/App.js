@@ -42,6 +42,113 @@ const CustomNavLink = ({ to, children, ...props }) => {
   );
 };
 
+// Global state for books and settings
+const GlobalState = {
+  books: [
+    { id: '1', name: 'NS Cashbook', isActive: true },
+    { id: '2', name: 'BG', isActive: false }
+  ],
+  settings: {
+    theme: 'light',
+    language: 'english',
+    drLabel: 'debit-credit'
+  },
+  activeBook: 'NS Cashbook'
+};
+
+// BookSelector component
+const BookSelector = () => {
+  const [books, setBooks] = useState(GlobalState.books);
+  const [activeBook, setActiveBook] = useState(GlobalState.activeBook);
+  const [showCreateBook, setShowCreateBook] = useState(false);
+  const [newBookName, setNewBookName] = useState('');
+
+  const switchBook = (bookName) => {
+    setActiveBook(bookName);
+    GlobalState.activeBook = bookName;
+    // Update books to set the active one
+    const updatedBooks = books.map(book => ({
+      ...book,
+      isActive: book.name === bookName
+    }));
+    setBooks(updatedBooks);
+    GlobalState.books = updatedBooks;
+    window.location.reload(); // Reload to show new book data
+  };
+
+  const createNewBook = () => {
+    if (newBookName.trim()) {
+      const newBook = {
+        id: (books.length + 1).toString(),
+        name: newBookName.trim(),
+        isActive: false
+      };
+      const updatedBooks = [...books, newBook];
+      setBooks(updatedBooks);
+      GlobalState.books = updatedBooks;
+      setNewBookName('');
+      setShowCreateBook(false);
+      alert('Book created successfully!');
+    }
+  };
+
+  const handleSelectChange = (value) => {
+    if (value === 'add-new') {
+      setShowCreateBook(true);
+    } else {
+      switchBook(value);
+    }
+  };
+
+  return (
+    <>
+      <div className="flex items-center gap-2">
+        <Select value={activeBook} onValueChange={handleSelectChange}>
+          <SelectTrigger className="w-40">
+            <SelectValue placeholder="Select Book" />
+          </SelectTrigger>
+          <SelectContent>
+            {books.map(book => (
+              <SelectItem key={book.id} value={book.name}>
+                {book.name}
+              </SelectItem>
+            ))}
+            <SelectItem value="add-new">+ Add New Book</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Create Book Dialog */}
+      <Dialog open={showCreateBook} onOpenChange={setShowCreateBook}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Book</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="new-book-name">Book Name</Label>
+              <Input
+                id="new-book-name"
+                placeholder="Enter book name"
+                value={newBookName}
+                onChange={(e) => setNewBookName(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={createNewBook} className="flex-1">
+                Create Book
+              </Button>
+              <Button variant="outline" onClick={() => setShowCreateBook(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
 // Dashboard Component
 const Dashboard = () => {
   const [summary, setSummary] = useState(null);
