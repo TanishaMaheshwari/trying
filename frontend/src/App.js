@@ -713,9 +713,33 @@ const AddTransaction = () => {
                 
                 <div>
                   <Label htmlFor="debit-account">Account</Label>
-                  <Select value={formData.debit_account_id} onValueChange={(value) => handleInputChange('debit_account_id', value)} data-testid="debit-account-select">
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select debit account" />
+                  <div className="relative">
+                    <Input
+                      id="debit-account-input"
+                      placeholder="Type or select account..."
+                      value={accounts.find(acc => acc.id === formData.debit_account_id)?.name || ''}
+                      onChange={(e) => {
+                        const inputValue = e.target.value;
+                        const matchingAccount = accounts.find(acc => 
+                          acc.name.toLowerCase().includes(inputValue.toLowerCase())
+                        );
+                        if (matchingAccount) {
+                          handleInputChange('debit_account_id', matchingAccount.id);
+                        }
+                      }}
+                      list="debit-accounts"
+                    />
+                    <datalist id="debit-accounts">
+                      {accounts.map((account) => (
+                        <option key={account.id} value={account.name}>
+                          {account.name} ({account.category})
+                        </option>
+                      ))}
+                    </datalist>
+                  </div>
+                  <Select value={formData.debit_account_id} onValueChange={(value) => handleInputChange('debit_account_id', value)}>
+                    <SelectTrigger className="mt-2">
+                      <SelectValue placeholder="Or select from dropdown" />
                     </SelectTrigger>
                     <SelectContent>
                       {accounts.map((account) => (
