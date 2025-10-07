@@ -931,11 +931,11 @@ const AccountsPage = () => {
           {filteredAccounts.length === 0 ? (
             <p className="text-slate-500">No accounts found</p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-2">
               {filteredAccounts.map((account) => (
                 <div 
                   key={account.id} 
-                  className="flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow cursor-pointer" 
+                  className="flex justify-between items-center p-3 border rounded-lg hover:shadow-md transition-shadow cursor-pointer" 
                   data-testid={`account-${account.id}`}
                   onClick={() => handleAccountClick(account.id)}
                 >
