@@ -1180,17 +1180,28 @@ def main():
     # Setup
     tester = BookkeepingAPITester()
     
-    # CRITICAL TEST FIRST: Balance Calculation Fix
-    print("\n🔥 RUNNING CRITICAL BALANCE CALCULATION TEST FIRST...")
-    balance_fix_success = tester.test_balance_calculation_fix()
+    # CRITICAL TEST FIRST: User-Reported Ledger Balance Bug
+    print("\n🔥 RUNNING CRITICAL USER-REPORTED LEDGER BALANCE BUG TEST FIRST...")
+    user_bug_fix_success = tester.test_user_reported_ledger_balance_bug()
     
-    if not balance_fix_success:
-        print("\n❌ CRITICAL BALANCE CALCULATION TEST FAILED!")
-        print("   System is NOT ready for production use.")
+    if not user_bug_fix_success:
+        print("\n❌ CRITICAL USER-REPORTED LEDGER BALANCE BUG TEST FAILED!")
+        print("   The exact issue reported by the user is NOT fixed.")
         print("   Stopping further tests due to critical failure.")
         return 1
     
-    print("\n✅ CRITICAL BALANCE CALCULATION TEST PASSED!")
+    print("\n✅ CRITICAL USER-REPORTED LEDGER BALANCE BUG TEST PASSED!")
+    
+    # SECONDARY TEST: General Balance Calculation Fix
+    print("\n🔥 RUNNING GENERAL BALANCE CALCULATION TEST...")
+    balance_fix_success = tester.test_balance_calculation_fix()
+    
+    if not balance_fix_success:
+        print("\n❌ GENERAL BALANCE CALCULATION TEST FAILED!")
+        print("   System has other balance calculation issues.")
+        return 1
+    
+    print("\n✅ GENERAL BALANCE CALCULATION TEST PASSED!")
     
     # Test update transaction balance calculation
     print("\n🔄 TESTING UPDATE TRANSACTION BALANCE CALCULATION...")
