@@ -348,12 +348,12 @@ async def update_transaction(transaction_id: str, transaction_data: TransactionC
         if entry["debit_amount"] > 0:
             await db.accounts.update_one(
                 {"id": account_id},
-                {"$inc": {"current_balance": -entry["debit_amount"]}}
+                {"$inc": {"current_balance": entry["debit_amount"]}}
             )
         if entry["credit_amount"] > 0:
             await db.accounts.update_one(
                 {"id": account_id},
-                {"$inc": {"current_balance": entry["credit_amount"]}}
+                {"$inc": {"current_balance": -entry["credit_amount"]}}
             )
     
     # Validate new accounts exist
