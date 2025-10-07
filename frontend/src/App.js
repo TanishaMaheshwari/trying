@@ -776,15 +776,20 @@ const AddTransaction = () => {
                     <div className="relative">
                       <Input
                         id="debit-account-input"
-                        placeholder="Type or select account..."
-                        value={accounts.find(acc => acc.id === formData.debit_account_id)?.name || ''}
+                        placeholder="Type account name..."
+                        value={formData.debit_account_name || ''}
                         onChange={(e) => {
                           const inputValue = e.target.value;
-                          const matchingAccount = accounts.find(acc => 
-                            acc.name.toLowerCase().includes(inputValue.toLowerCase())
+                          setFormData(prev => ({ ...prev, debit_account_name: inputValue }));
+                          
+                          // Auto-select if exact match
+                          const exactMatch = accounts.find(acc => 
+                            acc.name.toLowerCase() === inputValue.toLowerCase()
                           );
-                          if (matchingAccount) {
-                            handleInputChange('debit_account_id', matchingAccount.id);
+                          if (exactMatch) {
+                            handleInputChange('debit_account_id', exactMatch.id);
+                          } else {
+                            handleInputChange('debit_account_id', '');
                           }
                         }}
                         list="debit-accounts"
