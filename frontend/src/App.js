@@ -1747,6 +1747,8 @@ function App() {
             <Route path="/add-transaction" element={<AddTransaction />} />
             <Route path="/accounts" element={<AccountsPage />} />
             <Route path="/transactions" element={<TransactionsPage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="/ledger/:accountId" element={<AccountLedger />} />
           </Routes>
         </div>
