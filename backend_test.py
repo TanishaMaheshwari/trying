@@ -365,6 +365,8 @@ class BookkeepingAPITester:
         # Store account IDs for cleanup
         self.created_accounts.extend([cash_account_id, party_account_id])
         
+        return overall_success
+        
     def test_update_transaction_balance_calculation(self):
         """Test that update transaction also maintains correct balance calculations"""
         print("\n🔄 TESTING UPDATE TRANSACTION BALANCE CALCULATION")
