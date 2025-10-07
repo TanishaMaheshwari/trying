@@ -2196,17 +2196,7 @@ function App() {
               </div>
               
               {/* Multi-Book Selector */}
-              <div className="flex items-center gap-2">
-                <Select value="ns-cashbook" onValueChange={() => {}}>
-                  <SelectTrigger className="w-40">
-                    <SelectValue placeholder="Select Book" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ns-cashbook">NS Cashbook</SelectItem>
-                    <SelectItem value="add-new">+ Add New Book</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <BookSelector />
             </div>
           </nav>
 
