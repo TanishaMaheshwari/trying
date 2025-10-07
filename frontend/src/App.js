@@ -369,13 +369,13 @@ const Dashboard = () => {
                     {transaction.debit_narration || transaction.credit_narration ? (
                       <div className="space-y-1">
                         {transaction.debit_narration && (
-                          <p className="font-medium text-blue-700">
-                            <span className="text-xs text-blue-500">FROM:</span> {transaction.debit_narration}
+                          <p className="font-medium">
+                            <span className="text-xs text-gray-500">FROM:</span> {transaction.debit_narration}
                           </p>
                         )}
                         {transaction.credit_narration && (
-                          <p className="font-medium text-green-700">
-                            <span className="text-xs text-green-500">TO:</span> {transaction.credit_narration}
+                          <p className="font-medium">
+                            <span className="text-xs text-gray-500">TO:</span> {transaction.credit_narration}
                           </p>
                         )}
                       </div>
