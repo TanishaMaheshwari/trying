@@ -938,7 +938,7 @@ const AddTransaction = () => {
                   ))}
                   <Button variant="outline" size="sm" onClick={() => addSplitEntry('credit')}>
                     <Plus className="w-4 h-4 mr-2" />
-                    Add Credit Entry
+                    Add To Entry
                   </Button>
                 </Card>
               </div>
