@@ -462,21 +462,21 @@ async def get_account_ledger(account_id: str):
 
 # Summary Routes
 @api_router.get("/summary", response_model=Summary)
-async def get_summary():
-    # Get all transactions to calculate totals
-    transactions = await db.transactions.find().to_list(length=None)
+async def get_summary(bookId: str = "1"):
+    # Get all transactions for this book to calculate totals
+    transactions = await db.transactions.find({"bookId": bookId}).to_list(length=None)
     
     total_debit = sum(t.get("total_debit", 0) for t in transactions)
     total_credit = sum(t.get("total_credit", 0) for t in transactions)
     net_difference = total_debit - total_credit
     
-    # Get cash accounts balance
-    cash_accounts = await db.accounts.find({"category": "Cash"}).to_list(length=None)
+    # Get cash accounts balance for this book
+    cash_accounts = await db.accounts.find({"category": "Cash", "bookId": bookId}).to_list(length=None)
     cash_balance = sum(account.get("current_balance", 0) for account in cash_accounts)
     
-    # Get counts
-    total_accounts = await db.accounts.count_documents({})
-    total_transactions = await db.transactions.count_documents({})
+    # Get counts for this book
+    total_accounts = await db.accounts.count_documents({"bookId": bookId})
+    total_transactions = await db.transactions.count_documents({"bookId": bookId})
     
     return Summary(
         total_debit=total_debit,
