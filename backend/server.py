@@ -172,6 +172,12 @@ async def create_account(account_data: AccountCreate, bookId: str = "1"):
 
 @api_router.get("/accounts", response_model=List[Account])
 async def get_accounts(bookId: str = "1"):
+    # First migrate any accounts without bookId to book "1"
+    await db.accounts.update_many(
+        {"bookId": {"$exists": False}},
+        {"$set": {"bookId": "1"}}
+    )
+    
     accounts = await db.accounts.find({"bookId": bookId}).to_list(length=None)
     return [Account(**parse_from_mongo(account)) for account in accounts]
 
