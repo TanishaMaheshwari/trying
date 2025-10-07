@@ -296,7 +296,7 @@ async def create_transaction(transaction_data: TransactionCreate, bookId: str = 
     
     await db.accounts.update_one(
         {"id": transaction_data.credit_account_id},
-        {"$inc": {"current_balance": -transaction_data.credit_amount}}
+        {"$inc": {"current_balance": transaction_data.credit_amount}}
     )
     
     return transaction
@@ -404,7 +404,7 @@ async def update_transaction(transaction_id: str, transaction_data: TransactionC
     
     await db.accounts.update_one(
         {"id": transaction_data.credit_account_id},
-        {"$inc": {"current_balance": -transaction_data.credit_amount}}
+        {"$inc": {"current_balance": transaction_data.credit_amount}}
     )
     
     # Return updated transaction
