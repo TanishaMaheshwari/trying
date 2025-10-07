@@ -103,8 +103,10 @@ def parse_from_mongo(item):
 
 # Account Categories Routes
 @api_router.post("/categories", response_model=AccountCategory)
-async def create_category(category_data: AccountCategoryCreate):
-    category = AccountCategory(**category_data.dict())
+async def create_category(category_data: AccountCategoryCreate, bookId: str = "1"):
+    category_dict = category_data.dict()
+    category_dict['bookId'] = bookId
+    category = AccountCategory(**category_dict)
     category_dict = prepare_for_mongo(category.dict())
     await db.categories.insert_one(category_dict)
     return category
