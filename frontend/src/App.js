@@ -934,7 +934,12 @@ const AccountsPage = () => {
 
   const handleEditAccount = (account) => {
     setEditingAccount(account);
-    setEditFormData({ name: account.name, category: account.category });
+    setEditFormData({ 
+      name: account.name, 
+      category: account.category,
+      opening_balance: account.opening_balance || '',
+      opening_balance_type: account.opening_balance_type || 'Dr'
+    });
     setShowEditDialog(true);
   };
 
