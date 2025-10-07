@@ -140,6 +140,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ COMPLETE BALANCE CALCULATION FIX VERIFIED! Comprehensive testing confirms both sides of double-entry equation now work correctly: 1) FROM accounts (debit) properly decrease by transaction amount ✅, 2) TO accounts (credit) properly increase by transaction amount ✅. Additional fix applied to update/delete transaction reversal logic which had incorrect signs. All 38 API tests passed including critical balance calculation scenarios. Double-entry bookkeeping principles fully maintained. System ready for production use."
+        - working: true
+          agent: "testing"
+          comment: "🎉 CRITICAL USER-REPORTED LEDGER BALANCE BUG COMPLETELY FIXED! Tested exact scenario: Cash account with ₹500,000 opening balance making 3 transactions FROM Cash TO other accounts (₹5,000 + ₹7,000 + ₹3,700 = ₹15,700 total). VERIFIED: ✅ Cash account balance correctly DECREASES to ₹484,300 ✅ Running balance calculations in ledger entries are correct ✅ Party account balances correctly INCREASE ✅ The fix applied to lines 540-543 in ledger endpoint is working perfectly. All 69 comprehensive API tests passed. System production-ready."
 
   - task: "Account management system"
     implemented: true
