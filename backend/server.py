@@ -89,6 +89,25 @@ class Summary(BaseModel):
     total_accounts: int
     total_transactions: int
 
+class RecycleBinItem(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    original_id: str  # Original ID of the deleted item
+    item_type: str  # "account", "transaction", "category"
+    name: str  # Name/description of the deleted item
+    data: dict  # Original data of the deleted item
+    deleted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    bookId: str = "1"
+    expires_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc) + timedelta(days=30))
+
+class RecycleBinItemResponse(BaseModel):
+    id: str
+    original_id: str
+    item_type: str
+    name: str
+    deleted_at: datetime
+    expires_at: datetime
+    days_left: int
+
 # Helper functions
 def prepare_for_mongo(data):
     """Convert datetime objects to ISO strings for MongoDB storage"""
