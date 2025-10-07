@@ -2148,8 +2148,52 @@ const SettingsPage = () => {
   };
 
   const deleteBook = (bookId) => {
-    if (window.confirm('Are you sure you want to delete this book?')) {
-      setBooks(prev => prev.filter(book => book.id !== bookId));
+    const book = books.find(b => b.id === bookId);
+    if (book && book.isActive) {
+      alert('Cannot delete the active book. Please switch to another book first.');
+      return;
+    }
+    
+    if (window.confirm('Are you sure you want to delete this book? All its data (accounts, transactions, categories) will be permanently lost.')) {
+      // Delete book from global state
+      const updatedBooks = books.filter(book => book.id !== bookId);
+      setBooks(updatedBooks);
+      GlobalState.books = updatedBooks;
+      
+      // Update localStorage if this was saved
+      const savedBooks = JSON.parse(localStorage.getItem('allBooks') || '[]');
+      const filteredSavedBooks = savedBooks.filter(book => book.id !== bookId);
+      localStorage.setItem('allBooks', JSON.stringify(filteredSavedBooks));
+      
+      alert('Book deleted successfully!');
+    }
+  };
+
+  const renameBook = (bookId) => {
+    const book = books.find(b => b.id === bookId);
+    const newName = prompt('Enter new book name:', book.name);
+    
+    if (newName && newName.trim() && newName !== book.name) {
+      const updatedBooks = books.map(book => 
+        book.id === bookId ? { ...book, name: newName.trim() } : book
+      );
+      setBooks(updatedBooks);
+      GlobalState.books = updatedBooks;
+      
+      // Update active book name if this is the active book
+      if (book.isActive) {
+        GlobalState.activeBook = newName.trim();
+        localStorage.setItem('activeBook', newName.trim());
+      }
+      
+      // Update localStorage
+      const savedBooks = JSON.parse(localStorage.getItem('allBooks') || '[]');
+      const updatedSavedBooks = savedBooks.map(book => 
+        book.id === bookId ? { ...book, name: newName.trim() } : book
+      );
+      localStorage.setItem('allBooks', JSON.stringify(updatedSavedBooks));
+      
+      alert('Book renamed successfully!');
     }
   };
 
