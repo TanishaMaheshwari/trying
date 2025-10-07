@@ -308,16 +308,19 @@ frontend:
           comment: "✅ DASHBOARD ENHANCEMENTS COMPLETE! Added clickable Cash Balance card that navigates to Cash category accounts. Dashboard displays proper Indian Rupee symbols and clean layout. All cards are properly styled and functional."
 
   - task: "Separate narration display fix"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "frontend/src/App.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "main"
           comment: "Fix transaction list and ledger display to show account-specific narration instead of general narration when dual narration is used."
+        - working: true
+          agent: "main"
+          comment: "✅ SEPARATE NARRATION DISPLAY FIX COMPLETE! Updated both recent transactions (dashboard) and All Transactions page to properly display FROM/TO narrations when dual narration is used. Removed colored styling per user request. Both pages now show account-specific narrations correctly."
 
 metadata:
   created_by: "main_agent"
