@@ -42,6 +42,7 @@ class Account(BaseModel):
     current_balance: float = 0.0
     opening_balance: float = 0.0
     opening_balance_type: str = "Dr"  # "Dr" or "Cr"
+    bookId: str = "1"  # Default to book 1
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class AccountCreate(BaseModel):
