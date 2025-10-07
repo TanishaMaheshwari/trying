@@ -1852,13 +1852,16 @@ const CategoriesPage = () => {
 
   const updateCategory = async () => {
     try {
+      console.log('Updating category:', editingCategory.id, editFormData);
       await axios.put(`${API}/categories/${editingCategory.id}`, editFormData);
       setShowEditCategory(false);
       setEditingCategory(null);
       setEditFormData({ name: '' });
       fetchCategories();
+      alert('Category updated successfully!');
     } catch (error) {
       console.error('Error updating category:', error);
+      alert('Error updating category: ' + error.message);
     }
   };
 
