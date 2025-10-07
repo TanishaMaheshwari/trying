@@ -1387,10 +1387,10 @@ const AccountsPage = () => {
                     <div className="text-left min-w-[120px]">
                       {account.current_balance >= 0 ? (
                         <>
-                          <p className="font-bold text-lg text-blue-600" data-testid={`account-debit-${account.id}`}>
+                          <p className="font-bold text-lg text-green-600" data-testid={`account-debit-${account.id}`}>
                             {formatIndianCurrency(account.current_balance)}
                           </p>
-                          <p className="text-xs text-blue-500">Dr Balance</p>
+                          <p className="text-xs text-green-500">Dr Balance</p>
                         </>
                       ) : (
                         <>
@@ -1404,10 +1404,10 @@ const AccountsPage = () => {
                     <div className="text-right min-w-[120px]">
                       {account.current_balance < 0 ? (
                         <>
-                          <p className="font-bold text-lg text-green-600" data-testid={`account-credit-${account.id}`}>
+                          <p className="font-bold text-lg text-red-600" data-testid={`account-credit-${account.id}`}>
                             {formatIndianCurrency(Math.abs(account.current_balance))}
                           </p>
-                          <p className="text-xs text-green-500">Cr Balance</p>
+                          <p className="text-xs text-red-500">Cr Balance</p>
                         </>
                       ) : (
                         <>
