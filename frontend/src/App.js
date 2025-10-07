@@ -23,6 +23,25 @@ const formatIndianCurrency = (amount) => {
   return `₹${formatted}`;
 };
 
+// Custom NavLink component with proper active styling
+const CustomNavLink = ({ to, children, ...props }) => {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        `font-medium transition-colors ${
+          isActive
+            ? 'text-emerald-600 hover:text-emerald-700 font-semibold'
+            : 'text-slate-600 hover:text-slate-700'
+        }`
+      }
+      {...props}
+    >
+      {children}
+    </NavLink>
+  );
+};
+
 // Dashboard Component
 const Dashboard = () => {
   const [summary, setSummary] = useState(null);
