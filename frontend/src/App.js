@@ -879,7 +879,15 @@ const AccountsPage = () => {
   const handleFilterAndSort = () => {
     let filtered = [...accounts];
     
-    // Apply filter
+    // Apply search filter
+    if (searchTerm.trim()) {
+      filtered = filtered.filter(account => 
+        account.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        account.category.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+    
+    // Apply category/balance filter
     if (filterBy !== 'all') {
       if (filterBy === 'debit') {
         filtered = filtered.filter(account => account.current_balance > 0);
