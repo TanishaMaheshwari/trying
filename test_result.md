@@ -121,7 +121,7 @@ backend:
     implemented: true
     working: false
     file: "backend/server.py"
-    stuck_count: 1
+    stuck_count: 2
     priority: "high"
     needs_retesting: false
     status_history:
@@ -131,6 +131,12 @@ backend:
         - working: false
           agent: "testing"
           comment: "CRITICAL ISSUE: Balance calculation logic is incorrect. When creating transaction FROM Cash TO Party (₹1000), Cash balance INCREASES by ₹1000 instead of DECREASING. Root cause: Line 294 in server.py uses += instead of -= for debit account balance. This violates basic accounting principles where money going OUT of an account should DECREASE the balance."
+        - working: false
+          agent: "main"
+          comment: "Fixed balance calculation by changing += to -= for debit accounts in lines 294 and 402"
+        - working: false
+          agent: "testing"
+          comment: "CRITICAL BUG STILL EXISTS: Balance calculation fix is incomplete. Test results show: 1) Cash balance correctly decreases (FROM account ✅), but 2) Party balance becomes NEGATIVE instead of POSITIVE (TO account ❌). Root cause: BOTH debit and credit accounts are being decremented. Lines 294 & 402 correctly decrement debit accounts, but lines 299 & 407 incorrectly decrement credit accounts instead of incrementing them. Credit accounts should use += not -=. System still unsuitable for production."
 
   - task: "Account management system"
     implemented: true
