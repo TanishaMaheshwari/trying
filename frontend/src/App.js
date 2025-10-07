@@ -829,15 +829,20 @@ const AddTransaction = () => {
                     <div className="relative">
                       <Input
                         id="credit-account-input"
-                        placeholder="Type or select account..."
-                        value={accounts.find(acc => acc.id === formData.credit_account_id)?.name || ''}
+                        placeholder="Type account name..."
+                        value={formData.credit_account_name || ''}
                         onChange={(e) => {
                           const inputValue = e.target.value;
-                          const matchingAccount = accounts.find(acc => 
-                            acc.name.toLowerCase().includes(inputValue.toLowerCase())
+                          setFormData(prev => ({ ...prev, credit_account_name: inputValue }));
+                          
+                          // Auto-select if exact match
+                          const exactMatch = accounts.find(acc => 
+                            acc.name.toLowerCase() === inputValue.toLowerCase()
                           );
-                          if (matchingAccount) {
-                            handleInputChange('credit_account_id', matchingAccount.id);
+                          if (exactMatch) {
+                            handleInputChange('credit_account_id', exactMatch.id);
+                          } else {
+                            handleInputChange('credit_account_id', '');
                           }
                         }}
                         list="credit-accounts"
