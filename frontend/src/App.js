@@ -986,10 +986,19 @@ const AccountsPage = () => {
         </div>
       </div>
 
-      {/* Filters and Sort */}
+      {/* Search, Filters and Sort */}
       <Card>
         <CardContent className="pt-6">
           <div className="flex flex-wrap gap-4">
+            <div className="flex-1 min-w-64">
+              <Input
+                placeholder="Search accounts by name or category..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full"
+              />
+            </div>
+            
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4" />
               <Label>Filter:</Label>
