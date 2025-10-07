@@ -393,20 +393,22 @@ async def get_account_ledger(account_id: str):
     }).sort("date", 1).to_list(length=None)
     
     ledger_entries = []
-    running_balance = account.get("opening_balance", 0)
+    running_balance = float(account.get("opening_balance", 0))
     
     # Add opening balance entry if it exists
     if account.get("opening_balance", 0) != 0:
         ledger_entries.append({
-            "date": account.get("created_at", ""),
+            "date": str(account.get("created_at", "")),
             "narration": "Opening Balance",
             "other_account": "",
-            "debit_amount": account["opening_balance"] if account.get("opening_balance_type") == "Dr" else 0,
-            "credit_amount": account["opening_balance"] if account.get("opening_balance_type") == "Cr" else 0,
+            "debit_amount": float(account["opening_balance"]) if account.get("opening_balance_type") == "Dr" else 0.0,
+            "credit_amount": float(account["opening_balance"]) if account.get("opening_balance_type") == "Cr" else 0.0,
             "balance": running_balance
         })
     
     for transaction in transactions:
+        # Parse transaction to avoid ObjectId issues
+        transaction = parse_from_mongo(transaction)
         transaction_entry = None
         other_account_name = ""
         
@@ -419,23 +421,26 @@ async def get_account_ledger(account_id: str):
         
         if transaction_entry:
             # Update running balance
-            if transaction_entry["debit_amount"] > 0:
-                running_balance += transaction_entry["debit_amount"]
-            if transaction_entry["credit_amount"] > 0:
-                running_balance -= transaction_entry["credit_amount"]
+            debit_amount = float(transaction_entry.get("debit_amount", 0))
+            credit_amount = float(transaction_entry.get("credit_amount", 0))
+            
+            if debit_amount > 0:
+                running_balance += debit_amount
+            if credit_amount > 0:
+                running_balance -= credit_amount
             
             ledger_entries.append({
-                "transaction_id": transaction["id"],
-                "date": transaction["date"],
-                "narration": transaction["narration"],
-                "other_account": other_account_name,
-                "debit_amount": transaction_entry["debit_amount"],
-                "credit_amount": transaction_entry["credit_amount"],
+                "transaction_id": str(transaction["id"]),
+                "date": str(transaction["date"]),
+                "narration": str(transaction["narration"]),
+                "other_account": str(other_account_name),
+                "debit_amount": debit_amount,
+                "credit_amount": credit_amount,
                 "balance": running_balance
             })
     
     return {
-        "account": parse_from_mongo(account),
+        "account": Account(**parse_from_mongo(account)).dict(),
         "ledger_entries": ledger_entries,
         "closing_balance": running_balance
     }
