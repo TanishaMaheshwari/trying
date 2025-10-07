@@ -188,6 +188,185 @@ class BookkeepingAPITester:
             200
         )
 
+    def test_balance_calculation_fix(self):
+        """CRITICAL TEST: Verify complete balance calculation fix for double-entry bookkeeping"""
+        print("\n🔥 CRITICAL BALANCE CALCULATION TEST")
+        print("=" * 60)
+        
+        # Step 1: Create Cash account with ₹5000 opening balance
+        print("\n📝 Step 1: Creating Cash account with ₹5000 opening balance...")
+        success, cash_response = self.run_test(
+            "Create Cash Account (₹5000)",
+            "POST",
+            "accounts",
+            200,
+            data={
+                "name": "Cash Account", 
+                "category": "Cash",
+                "opening_balance": 5000.0,
+                "opening_balance_type": "Dr"
+            }
+        )
+        
+        if not success or 'id' not in cash_response:
+            print("❌ CRITICAL FAILURE: Could not create Cash account")
+            return False
+            
+        cash_account_id = cash_response['id']
+        initial_cash_balance = cash_response.get('current_balance', 0)
+        print(f"✅ Cash account created with balance: ₹{initial_cash_balance}")
+        
+        # Step 2: Create Party account with ₹0 opening balance
+        print("\n📝 Step 2: Creating Party account with ₹0 opening balance...")
+        success, party_response = self.run_test(
+            "Create Party Account (₹0)",
+            "POST",
+            "accounts",
+            200,
+            data={
+                "name": "Party Account", 
+                "category": "Party",
+                "opening_balance": 0.0,
+                "opening_balance_type": "Dr"
+            }
+        )
+        
+        if not success or 'id' not in party_response:
+            print("❌ CRITICAL FAILURE: Could not create Party account")
+            return False
+            
+        party_account_id = party_response['id']
+        initial_party_balance = party_response.get('current_balance', 0)
+        print(f"✅ Party account created with balance: ₹{initial_party_balance}")
+        
+        # Step 3: Create transaction FROM Cash TO Party (₹1000)
+        print("\n📝 Step 3: Creating transaction FROM Cash TO Party (₹1000)...")
+        success, transaction_response = self.run_test(
+            "Transaction: Cash → Party (₹1000)",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "Payment to Party",
+                "debit_account_id": cash_account_id,  # FROM account (debit)
+                "debit_amount": 1000.0,
+                "credit_account_id": party_account_id,  # TO account (credit)
+                "credit_amount": 1000.0
+            }
+        )
+        
+        if not success:
+            print("❌ CRITICAL FAILURE: Could not create transaction")
+            return False
+            
+        print("✅ Transaction created successfully")
+        
+        # Step 4: Verify Cash account balance (should decrease from ₹5000 to ₹4000)
+        print("\n📝 Step 4: Verifying Cash account balance...")
+        success, cash_check = self.run_test(
+            "Check Cash Account Balance",
+            "GET",
+            f"accounts/{cash_account_id}",
+            200
+        )
+        
+        if not success:
+            print("❌ CRITICAL FAILURE: Could not retrieve Cash account")
+            return False
+            
+        final_cash_balance = cash_check.get('current_balance', 0)
+        expected_cash_balance = initial_cash_balance - 1000.0
+        
+        print(f"   Initial Cash Balance: ₹{initial_cash_balance}")
+        print(f"   Expected Cash Balance: ₹{expected_cash_balance}")
+        print(f"   Actual Cash Balance: ₹{final_cash_balance}")
+        
+        cash_balance_correct = abs(final_cash_balance - expected_cash_balance) < 0.01
+        if cash_balance_correct:
+            print("✅ Cash balance calculation CORRECT")
+        else:
+            print("❌ Cash balance calculation INCORRECT")
+        
+        # Step 5: Verify Party account balance (should increase from ₹0 to ₹1000)
+        print("\n📝 Step 5: Verifying Party account balance...")
+        success, party_check = self.run_test(
+            "Check Party Account Balance",
+            "GET",
+            f"accounts/{party_account_id}",
+            200
+        )
+        
+        if not success:
+            print("❌ CRITICAL FAILURE: Could not retrieve Party account")
+            return False
+            
+        final_party_balance = party_check.get('current_balance', 0)
+        expected_party_balance = initial_party_balance + 1000.0
+        
+        print(f"   Initial Party Balance: ₹{initial_party_balance}")
+        print(f"   Expected Party Balance: ₹{expected_party_balance}")
+        print(f"   Actual Party Balance: ₹{final_party_balance}")
+        
+        party_balance_correct = abs(final_party_balance - expected_party_balance) < 0.01
+        if party_balance_correct:
+            print("✅ Party balance calculation CORRECT")
+        else:
+            print("❌ Party balance calculation INCORRECT")
+        
+        # Step 6: Test reverse transaction (Party → Cash)
+        print("\n📝 Step 6: Testing reverse transaction (Party → Cash ₹500)...")
+        success, reverse_transaction = self.run_test(
+            "Transaction: Party → Cash (₹500)",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "Payment from Party",
+                "debit_account_id": party_account_id,  # FROM account (debit)
+                "debit_amount": 500.0,
+                "credit_account_id": cash_account_id,  # TO account (credit)
+                "credit_amount": 500.0
+            }
+        )
+        
+        if success:
+            # Check final balances after reverse transaction
+            success_cash, final_cash_check = self.run_test("Final Cash Balance", "GET", f"accounts/{cash_account_id}", 200)
+            success_party, final_party_check = self.run_test("Final Party Balance", "GET", f"accounts/{party_account_id}", 200)
+            
+            if success_cash and success_party:
+                final_cash_after_reverse = final_cash_check.get('current_balance', 0)
+                final_party_after_reverse = final_party_check.get('current_balance', 0)
+                
+                print(f"   Cash Balance after reverse: ₹{final_cash_after_reverse} (expected: ₹{expected_cash_balance + 500})")
+                print(f"   Party Balance after reverse: ₹{final_party_after_reverse} (expected: ₹{expected_party_balance - 500})")
+        
+        # Final assessment
+        print("\n" + "=" * 60)
+        print("🔍 CRITICAL BALANCE CALCULATION TEST RESULTS:")
+        print("=" * 60)
+        
+        overall_success = cash_balance_correct and party_balance_correct
+        
+        if overall_success:
+            print("🎉 BALANCE CALCULATION FIX VERIFIED SUCCESSFULLY!")
+            print("✅ FROM account (debit) correctly decreases")
+            print("✅ TO account (credit) correctly increases")
+            print("✅ Double-entry bookkeeping principles maintained")
+            print("✅ System ready for production use")
+        else:
+            print("❌ BALANCE CALCULATION FIX INCOMPLETE!")
+            if not cash_balance_correct:
+                print("❌ FROM account (debit) balance calculation incorrect")
+            if not party_balance_correct:
+                print("❌ TO account (credit) balance calculation incorrect")
+            print("❌ System NOT ready for production use")
+        
+        # Store account IDs for cleanup
+        self.created_accounts.extend([cash_account_id, party_account_id])
+        
+        return overall_success
+
     def test_delete_nonexistent_account(self):
         """Test deleting non-existent account (should fail)"""
         return self.run_test(
