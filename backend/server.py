@@ -62,6 +62,8 @@ class Transaction(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     narration: str
+    debit_narration: Optional[str] = None  # Separate narration for debit account
+    credit_narration: Optional[str] = None  # Separate narration for credit account
     entries: List[TransactionEntry]
     total_debit: float
     total_credit: float
