@@ -30,6 +30,7 @@ api_router = APIRouter(prefix="/api")
 class AccountCategory(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
+    bookId: str = "1"  # Default to book 1
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class AccountCategoryCreate(BaseModel):
