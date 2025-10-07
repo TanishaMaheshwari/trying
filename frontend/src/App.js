@@ -1868,12 +1868,16 @@ const CategoriesPage = () => {
   const deleteCategory = async (categoryId) => {
     if (window.confirm('Are you sure you want to delete this category?')) {
       try {
+        console.log('Deleting category:', categoryId);
         await axios.delete(`${API}/categories/${categoryId}`);
         fetchCategories();
+        alert('Category deleted successfully!');
       } catch (error) {
         console.error('Error deleting category:', error);
         if (error.response?.data?.detail?.includes('existing accounts')) {
           alert('Cannot delete category with existing accounts');
+        } else {
+          alert('Error deleting category: ' + error.message);
         }
       }
     }
