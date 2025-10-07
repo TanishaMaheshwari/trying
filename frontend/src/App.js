@@ -1308,9 +1308,6 @@ function App() {
               <Link to="/accounts" className="text-slate-600 hover:text-slate-700 font-medium" data-testid="nav-accounts">
                 Accounts
               </Link>
-              <Link to="/add-transaction" className="text-slate-600 hover:text-slate-700 font-medium" data-testid="nav-add-transaction">
-                Add Transaction
-              </Link>
               <Link to="/transactions" className="text-slate-600 hover:text-slate-700 font-medium" data-testid="nav-transactions">
                 All Transactions
               </Link>
