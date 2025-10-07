@@ -2133,9 +2133,7 @@ const SettingsPage = () => {
 
   const drCrOptions = [
     { value: 'debit-credit', dr: 'Debit', cr: 'Credit' },
-    { value: 'to-from', dr: 'To', cr: 'From' },
-    { value: 'aap-ko', dr: 'Aap ko dene', cr: 'Aap ko milege' },
-    { value: 'jama-nama', dr: 'Jama', cr: 'Nama' }
+    { value: 'to-from', dr: 'From', cr: 'To' }
   ];
 
   const languageOptions = [
