@@ -1322,21 +1322,21 @@ function App() {
           <nav className="mb-8">
             <div className="flex justify-between items-center">
               <div className="flex gap-4 flex-wrap">
-                <NavLink to="/" className="font-medium" data-testid="nav-dashboard">
+                <CustomNavLink to="/" data-testid="nav-dashboard">
                   Dashboard
-                </NavLink>
-                <NavLink to="/accounts" className="font-medium" data-testid="nav-accounts">
+                </CustomNavLink>
+                <CustomNavLink to="/accounts" data-testid="nav-accounts">
                   Accounts
-                </NavLink>
-                <NavLink to="/transactions" className="font-medium" data-testid="nav-transactions">
+                </CustomNavLink>
+                <CustomNavLink to="/transactions" data-testid="nav-transactions">
                   All Transactions
-                </NavLink>
-                <NavLink to="/categories" className="font-medium" data-testid="nav-categories">
+                </CustomNavLink>
+                <CustomNavLink to="/categories" data-testid="nav-categories">
                   Categories
-                </NavLink>
-                <NavLink to="/settings" className="font-medium" data-testid="nav-settings">
+                </CustomNavLink>
+                <CustomNavLink to="/settings" data-testid="nav-settings">
                   Settings
-                </NavLink>
+                </CustomNavLink>
               </div>
               
               {/* Multi-Book Selector */}
