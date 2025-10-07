@@ -366,7 +366,11 @@ const Dashboard = () => {
                       {new Date(transaction.date).toLocaleDateString('en-IN')}
                     </p>
                     <p className="text-sm text-slate-600">
-                      {transaction.entries.map(e => e.account_name).join(' → ')}
+                      {(() => {
+                        const debitEntry = transaction.entries.find(e => e.debit_amount > 0);
+                        const creditEntry = transaction.entries.find(e => e.credit_amount > 0);
+                        return `${debitEntry?.account_name || 'Unknown'} → ${creditEntry?.account_name || 'Unknown'}`;
+                      })()}
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
