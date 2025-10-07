@@ -53,7 +53,8 @@ const GlobalState = {
     language: 'english',
     drLabel: 'debit-credit'
   },
-  activeBook: 'NS Cashbook'
+  activeBook: 'NS Cashbook',
+  activeBookId: '1'
 };
 
 // BookSelector component
