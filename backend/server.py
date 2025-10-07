@@ -73,6 +73,8 @@ class Transaction(BaseModel):
 
 class TransactionCreate(BaseModel):
     narration: str
+    debit_narration: Optional[str] = None  # Optional separate narration for debit account
+    credit_narration: Optional[str] = None  # Optional separate narration for credit account
     debit_account_id: str
     debit_amount: float
     credit_account_id: str
