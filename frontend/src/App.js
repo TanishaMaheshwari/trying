@@ -185,7 +185,8 @@ const Dashboard = () => {
 
   const fetchSummary = async () => {
     try {
-      const response = await axios.get(`${API}/summary`);
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
+      const response = await axios.get(`${API}/summary?bookId=${bookId}`);
       setSummary(response.data);
     } catch (error) {
       console.error('Error fetching summary:', error);
