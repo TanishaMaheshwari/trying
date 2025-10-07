@@ -465,8 +465,11 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Separate narration functionality"
-    - "Delete all data functionality"
+    - "Mobile responsive navigation with hamburger menu"
+    - "Mobile-optimized dashboard cards layout"
+    - "Responsive ledger display (table vs card view)"
+    - "Mobile-friendly forms and buttons"
+    - "Responsive headers and typography"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
