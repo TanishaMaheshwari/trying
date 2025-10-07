@@ -2523,14 +2523,14 @@ const SettingsPage = () => {
                     <div>
                       <p className="font-medium">{item.name}</p>
                       <p className="text-sm text-slate-500">
-                        {item.type} • Deleted {item.deletedDate} • {item.daysLeft} days left
+                        {item.item_type} • Deleted {new Date(item.deleted_at).toLocaleDateString('en-IN')} • {item.days_left} days left
                       </p>
                     </div>
                     <div className="flex gap-2">
-                      <Button size="sm" variant="outline" onClick={() => restoreItem(item.id)}>
+                      <Button size="sm" variant="outline" onClick={() => restoreFromRecycleBin(item.id)}>
                         Restore
                       </Button>
-                      <Button size="sm" variant="outline" className="text-red-600" onClick={() => permanentDeleteItem(item.id)}>
+                      <Button size="sm" variant="outline" className="text-red-600" onClick={() => permanentlyDeleteFromRecycleBin(item.id)}>
                         Delete Forever
                       </Button>
                     </div>
