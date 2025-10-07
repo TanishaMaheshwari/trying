@@ -66,6 +66,7 @@ class Transaction(BaseModel):
     total_debit: float
     total_credit: float
     bookId: str = "1"  # Default to book 1
+    confirmation_level: int = 0  # 0=unconfirmed, 1=level1, 2=level2, 3=level3
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class TransactionCreate(BaseModel):
