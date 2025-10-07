@@ -556,11 +556,11 @@ async def get_account_ledger(account_id: str):
             narration_to_show = str(transaction["narration"])  # Default narration
             
             # If separate narrations exist, use account-specific one
-            if debit_amount > 0 and transaction.get("debit_narration"):
-                # This account is the debit account, show debit narration
+            if credit_amount > 0 and transaction.get("debit_narration"):
+                # This account has credit entry, it's the FROM account (debit_account_id), show debit_narration
                 narration_to_show = str(transaction["debit_narration"])
-            elif credit_amount > 0 and transaction.get("credit_narration"):
-                # This account is the credit account, show credit narration
+            elif debit_amount > 0 and transaction.get("credit_narration"):
+                # This account has debit entry, it's the TO account (credit_account_id), show credit_narration
                 narration_to_show = str(transaction["credit_narration"])
             
             ledger_entries.append({
