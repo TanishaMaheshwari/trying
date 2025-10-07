@@ -64,6 +64,7 @@ class Transaction(BaseModel):
     entries: List[TransactionEntry]
     total_debit: float
     total_credit: float
+    bookId: str = "1"  # Default to book 1
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class TransactionCreate(BaseModel):
