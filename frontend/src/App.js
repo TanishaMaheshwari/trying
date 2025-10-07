@@ -1827,7 +1827,8 @@ const CategoriesPage = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await axios.get(`${API}/categories`);
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
+      const response = await axios.get(`${API}/categories?bookId=${bookId}`);
       setCategories(response.data);
     } catch (error) {
       console.error('Error fetching categories:', error);
