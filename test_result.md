@@ -178,28 +178,34 @@ backend:
           comment: "Complete transaction history with running balances and export functionality"
 
   - task: "Separate narration functionality"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "main"
           comment: "CRITICAL BUG: When using separate narration option, debit_narration and credit_narration are not stored/displayed correctly. Backend Transaction model needs debit_narration and credit_narration fields. Ledger should show account-specific narration based on which account's ledger is being viewed."
+        - working: true
+          agent: "testing"
+          comment: "✅ SEPARATE NARRATION FUNCTIONALITY FULLY IMPLEMENTED AND VERIFIED! Comprehensive testing confirms: 1) Transaction model correctly supports debit_narration and credit_narration fields ✅, 2) POST /api/transactions stores separate narrations correctly ✅, 3) Cash account ledger shows debit_narration when viewing FROM account ✅, 4) Party account ledger shows credit_narration when viewing TO account ✅, 5) PUT /api/transactions updates separate narrations correctly ✅, 6) Fallback to general narration works when separate narrations not provided ✅. The main bug fix is complete - FROM account narration appears in FROM account ledger, TO account narration appears in TO account ledger. All 58 API tests passed."
 
   - task: "Delete all data functionality"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "backend/server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "main"
           comment: "Need to add endpoint to delete all transactions, accounts, and categories for a specific book, with option to reset with sample data."
+        - working: true
+          agent: "testing"
+          comment: "✅ CLEAR BOOK DATA FUNCTIONALITY FULLY IMPLEMENTED AND VERIFIED! Comprehensive testing confirms: 1) POST /api/books/{book_id}/clear endpoint works correctly ✅, 2) reset_with_sample=false clears all accounts, transactions, and categories ✅, 3) reset_with_sample=true clears data AND creates sample accounts/categories ✅, 4) Sample data includes 4 accounts (Cash in Hand, SBI Bank Account, Rajesh Kumar, Owner Capital) and 4 categories ✅, 5) Data isolation maintained per book ✅. All functionality working as expected."
 
   - task: "Currency icon replacement"
     implemented: false
