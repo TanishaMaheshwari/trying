@@ -323,7 +323,7 @@ const Dashboard = () => {
         <Card 
           className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 cursor-pointer hover:shadow-md transition-shadow" 
           data-testid="cash-balance-card"
-          onClick={() => navigate('/accounts')}
+          onClick={() => navigate('/accounts?category=Cash')}
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-emerald-800">Cash Balance</CardTitle>
