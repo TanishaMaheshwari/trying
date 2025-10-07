@@ -282,8 +282,8 @@ async def create_transaction(transaction_data: TransactionCreate):
     return transaction
 
 @api_router.get("/transactions", response_model=List[Transaction])
-async def get_transactions(limit: int = 100):
-    transactions = await db.transactions.find().sort("date", -1).limit(limit).to_list(length=None)
+async def get_transactions(limit: int = 100, bookId: str = "1"):
+    transactions = await db.transactions.find({"bookId": bookId}).sort("date", -1).limit(limit).to_list(length=None)
     return [Transaction(**parse_from_mongo(transaction)) for transaction in transactions]
 
 @api_router.get("/transactions/{transaction_id}", response_model=Transaction)
