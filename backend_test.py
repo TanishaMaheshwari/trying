@@ -393,6 +393,19 @@ def main():
     # Setup
     tester = BookkeepingAPITester()
     
+    # CRITICAL TEST FIRST: Balance Calculation Fix
+    print("\n🔥 RUNNING CRITICAL BALANCE CALCULATION TEST FIRST...")
+    balance_fix_success = tester.test_balance_calculation_fix()
+    
+    if not balance_fix_success:
+        print("\n❌ CRITICAL BALANCE CALCULATION TEST FAILED!")
+        print("   System is NOT ready for production use.")
+        print("   Stopping further tests due to critical failure.")
+        return 1
+    
+    print("\n✅ CRITICAL BALANCE CALCULATION TEST PASSED!")
+    print("   Continuing with comprehensive API tests...")
+    
     # Test basic endpoints
     print("\n📋 Testing Basic Endpoints...")
     tester.test_root_endpoint()
@@ -479,6 +492,8 @@ def main():
     
     if tester.tests_passed == tester.tests_run:
         print("🎉 All tests passed!")
+        print("✅ Balance calculation fix verified successfully!")
+        print("✅ System ready for production use!")
         return 0
     else:
         print(f"⚠️  {tester.tests_run - tester.tests_passed} tests failed")
