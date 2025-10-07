@@ -2461,6 +2461,43 @@ const SettingsPage = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Clear Data Confirmation Dialog */}
+      <AlertDialog open={!!showClearDataDialog} onOpenChange={() => setShowClearDataDialog(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Clear All Data</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to clear all data from "{showClearDataDialog?.name}"? 
+              This will permanently delete all accounts, transactions, and categories in this book.
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="flex items-center space-x-2">
+              <input
+                id="reset-sample"
+                type="checkbox"
+                checked={clearWithSample}
+                onChange={(e) => setClearWithSample(e.target.checked)}
+                className="w-4 h-4"
+              />
+              <Label htmlFor="reset-sample" className="text-sm">
+                Reset with sample data (recommended for new users)
+              </Label>
+            </div>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => clearBookData(showClearDataDialog?.id, clearWithSample)}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Clear All Data
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
