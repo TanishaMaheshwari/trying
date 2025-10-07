@@ -642,15 +642,68 @@ const AddTransaction = () => {
         </CardHeader>
         <CardContent>
           <form onSubmit={submitTransaction} className="space-y-6">
-            <div>
-              <Label htmlFor="narration">Narration</Label>
-              <Textarea
-                id="narration"
-                placeholder="Description of transaction..."
-                value={formData.narration}
-                onChange={(e) => handleInputChange('narration', e.target.value)}
-                data-testid="narration-input"
-              />
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="dual-narration"
+                  checked={formData.use_dual_narration}
+                  onChange={(e) => {
+                    const useDual = e.target.checked;
+                    setFormData(prev => ({
+                      ...prev,
+                      use_dual_narration: useDual,
+                      debit_narration: useDual ? prev.narration : '',
+                      credit_narration: useDual ? prev.narration : ''
+                    }));
+                  }}
+                />
+                <Label htmlFor="dual-narration">Use separate narration for debit and credit accounts</Label>
+              </div>
+              
+              {!formData.use_dual_narration ? (
+                <div>
+                  <Label htmlFor="narration">Narration</Label>
+                  <Textarea
+                    id="narration"
+                    placeholder="Description of transaction..."
+                    value={formData.narration}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setFormData(prev => ({
+                        ...prev,
+                        narration: value,
+                        debit_narration: value,
+                        credit_narration: value
+                      }));
+                    }}
+                    data-testid="narration-input"
+                  />
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="debit-narration">Debit Account Narration</Label>
+                    <Textarea
+                      id="debit-narration"
+                      placeholder="Narration for debit account..."
+                      value={formData.debit_narration}
+                      onChange={(e) => setFormData(prev => ({ ...prev, debit_narration: e.target.value }))}
+                      data-testid="debit-narration-input"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="credit-narration">Credit Account Narration</Label>
+                    <Textarea
+                      id="credit-narration"
+                      placeholder="Narration for credit account..."
+                      value={formData.credit_narration}
+                      onChange={(e) => setFormData(prev => ({ ...prev, credit_narration: e.target.value }))}
+                      data-testid="credit-narration-input"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
