@@ -109,18 +109,26 @@ async def create_category(category_data: AccountCategoryCreate):
     return category
 
 @api_router.get("/categories", response_model=List[AccountCategory])
-async def get_categories():
-    # Get custom categories from database
-    custom_categories = await db.categories.find().to_list(length=None)
+async def get_categories(bookId: str = "1"):
+    # First migrate any categories without bookId to book "1"
+    await db.categories.update_many(
+        {"bookId": {"$exists": False}},
+        {"$set": {"bookId": "1"}}
+    )
+    
+    # Get custom categories from database for this book
+    custom_categories = await db.categories.find({"bookId": bookId}).to_list(length=None)
     categories = [AccountCategory(**parse_from_mongo(cat)) for cat in custom_categories]
     
-    # Add default categories if they don't exist
+    # Add default categories if they don't exist for this book
     default_cats = ["Capital", "Party", "Cash", "Other"]
     existing_names = [cat.name for cat in categories]
     
     for default_cat in default_cats:
         if default_cat not in existing_names:
-            default_category = AccountCategory(name=default_cat)
+            default_category = AccountCategory(name=default_cat, bookId=bookId)
+            default_dict = prepare_for_mongo(default_category.dict())
+            await db.categories.insert_one(default_dict)
             categories.append(default_category)
     
     return categories
