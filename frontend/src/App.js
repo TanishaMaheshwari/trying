@@ -527,7 +527,9 @@ const AddTransaction = () => {
     debit_amount: '',
     credit_account_id: '',
     credit_amount: '',
-    use_dual_narration: false
+    use_dual_narration: false,
+    use_split_entry: false,
+    split_entries: []
   });
   const [showAddAccount, setShowAddAccount] = useState(false);
   const [showAddCategory, setShowAddCategory] = useState(false);
