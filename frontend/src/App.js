@@ -3057,13 +3057,37 @@ const TransactionsPage = () => {
 
 // Main App Component
 function App() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   return (
     <div className="App min-h-screen bg-slate-50">
       <BrowserRouter>
-        <div className="container mx-auto px-4 py-8">
-          {/* Navigation */}
-          <nav className="mb-8">
-            <div className="flex justify-between items-center">
+        <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
+          {/* Mobile-Optimized Navigation */}
+          <nav className="mb-4 sm:mb-8">
+            {/* Mobile Header */}
+            <div className="flex justify-between items-center lg:hidden mb-4">
+              <h1 className="text-xl font-bold text-slate-900">
+                {localStorage.getItem('activeBook') || GlobalState.activeBook}
+              </h1>
+              <div className="flex items-center gap-2">
+                <BookSelector />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                  className="p-2"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
+                          d={isMobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
+                  </svg>
+                </Button>
+              </div>
+            </div>
+
+            {/* Desktop Navigation */}
+            <div className="hidden lg:flex justify-between items-center">
               <div className="flex gap-4 flex-wrap">
                 <CustomNavLink to="/" data-testid="nav-dashboard">
                   Dashboard
@@ -3085,6 +3109,54 @@ function App() {
               {/* Multi-Book Selector */}
               <BookSelector />
             </div>
+
+            {/* Mobile Menu */}
+            {isMobileMenuOpen && (
+              <div className="lg:hidden bg-white rounded-lg shadow-lg border p-4 mb-4">
+                <div className="flex flex-col gap-2">
+                  <CustomNavLink 
+                    to="/" 
+                    data-testid="nav-dashboard"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 px-3 rounded hover:bg-slate-100"
+                  >
+                    🏠 Dashboard
+                  </CustomNavLink>
+                  <CustomNavLink 
+                    to="/accounts" 
+                    data-testid="nav-accounts"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 px-3 rounded hover:bg-slate-100"
+                  >
+                    💰 Accounts
+                  </CustomNavLink>
+                  <CustomNavLink 
+                    to="/transactions" 
+                    data-testid="nav-transactions"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 px-3 rounded hover:bg-slate-100"
+                  >
+                    📋 All Transactions
+                  </CustomNavLink>
+                  <CustomNavLink 
+                    to="/categories" 
+                    data-testid="nav-categories"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 px-3 rounded hover:bg-slate-100"
+                  >
+                    📁 Categories
+                  </CustomNavLink>
+                  <CustomNavLink 
+                    to="/settings" 
+                    data-testid="nav-settings"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 px-3 rounded hover:bg-slate-100"
+                  >
+                    ⚙️ Settings
+                  </CustomNavLink>
+                </div>
+              </div>
+            )}
           </nav>
 
           <Routes>
