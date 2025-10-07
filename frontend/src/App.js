@@ -1379,7 +1379,7 @@ const SettingsPage = () => {
           <CardContent className="space-y-4">
             <div>
               <Label>Theme</Label>
-              <Select value={settings.theme} onValueChange={(value) => setSettings(prev => ({ ...prev, theme: value }))}>
+              <Select value={tempSettings.theme} onValueChange={(value) => setTempSettings(prev => ({ ...prev, theme: value }))}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -1392,7 +1392,7 @@ const SettingsPage = () => {
             
             <div>
               <Label>Language</Label>
-              <Select value={settings.language} onValueChange={(value) => setSettings(prev => ({ ...prev, language: value }))}>
+              <Select value={tempSettings.language} onValueChange={(value) => setTempSettings(prev => ({ ...prev, language: value }))}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -1405,6 +1405,10 @@ const SettingsPage = () => {
                 </SelectContent>
               </Select>
             </div>
+            
+            <Button onClick={saveAppearanceSettings} className="w-full bg-emerald-600 hover:bg-emerald-700">
+              Save Appearance Settings
+            </Button>
           </CardContent>
         </Card>
 
@@ -1416,7 +1420,7 @@ const SettingsPage = () => {
           <CardContent className="space-y-4">
             <div>
               <Label>Debit/Credit Labels</Label>
-              <Select value="debit-credit" onValueChange={() => {}}>
+              <Select value={tempSettings.drLabel} onValueChange={(value) => setTempSettings(prev => ({ ...prev, drLabel: value }))}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -1429,6 +1433,10 @@ const SettingsPage = () => {
                 </SelectContent>
               </Select>
             </div>
+            
+            <Button onClick={saveTranslationSettings} className="w-full bg-emerald-600 hover:bg-emerald-700">
+              Save Translation Settings
+            </Button>
           </CardContent>
         </Card>
 
@@ -1441,7 +1449,10 @@ const SettingsPage = () => {
             <div className="space-y-2">
               {books.map(book => (
                 <div key={book.id} className="flex justify-between items-center p-2 border rounded">
-                  <span className={`font-medium ${book.isActive ? 'text-emerald-600' : ''}`}>
+                  <span 
+                    className={`font-medium cursor-pointer ${book.isActive ? 'text-emerald-600' : ''}`}
+                    onClick={() => switchBook(book.id)}
+                  >
                     {book.name} {book.isActive && '(Active)'}
                   </span>
                   <DropdownMenu>
@@ -1455,7 +1466,10 @@ const SettingsPage = () => {
                         <Edit2 className="mr-2 h-4 w-4" />
                         Rename
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="text-red-600">
+                      <DropdownMenuItem 
+                        className="text-red-600"
+                        onClick={() => deleteBook(book.id)}
+                      >
                         <Trash2 className="mr-2 h-4 w-4" />
                         Delete
                       </DropdownMenuItem>
@@ -1464,7 +1478,7 @@ const SettingsPage = () => {
                 </div>
               ))}
             </div>
-            <Button variant="outline" className="w-full">
+            <Button variant="outline" className="w-full" onClick={() => setShowCreateBook(true)}>
               <Plus className="w-4 h-4 mr-2" />
               Add New Book
             </Button>
@@ -1480,13 +1494,76 @@ const SettingsPage = () => {
             <p className="text-sm text-slate-600 mb-4">
               Deleted items are kept for 30 days before permanent deletion.
             </p>
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => setShowRecycleBin(true)}>
               <Trash2 className="w-4 h-4 mr-2" />
-              View Recycle Bin
+              View Recycle Bin ({recycleBinItems.length} items)
             </Button>
           </CardContent>
         </Card>
       </div>
+
+      {/* Create Book Dialog */}
+      <Dialog open={showCreateBook} onOpenChange={setShowCreateBook}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Book</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="book-name">Book Name</Label>
+              <Input
+                id="book-name"
+                placeholder="Enter book name"
+                value={newBookName}
+                onChange={(e) => setNewBookName(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={createNewBook} className="flex-1">
+                Create Book
+              </Button>
+              <Button variant="outline" onClick={() => setShowCreateBook(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Recycle Bin Dialog */}
+      <Dialog open={showRecycleBin} onOpenChange={setShowRecycleBin}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Recycle Bin</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {recycleBinItems.length === 0 ? (
+              <p className="text-slate-500">No items in recycle bin</p>
+            ) : (
+              <div className="space-y-2">
+                {recycleBinItems.map(item => (
+                  <div key={item.id} className="flex justify-between items-center p-3 border rounded">
+                    <div>
+                      <p className="font-medium">{item.name}</p>
+                      <p className="text-sm text-slate-500">
+                        {item.type} • Deleted {item.deletedDate} • {item.daysLeft} days left
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" onClick={() => restoreItem(item.id)}>
+                        Restore
+                      </Button>
+                      <Button size="sm" variant="outline" className="text-red-600" onClick={() => permanentDeleteItem(item.id)}>
+                        Delete Forever
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
