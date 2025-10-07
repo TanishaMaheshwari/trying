@@ -450,12 +450,12 @@ const Dashboard = () => {
                 </div>
               </div>
 
-              {/* Credit Side */}
-              <div className="space-y-4 p-4 border border-red-200 rounded-lg bg-red-50">
-                <h3 className="font-semibold text-red-800">Credit</h3>
+              {/* To Side */}
+              <div className="space-y-4 p-4 border border-green-200 rounded-lg bg-green-50">
+                <h3 className="font-semibold text-green-800">To Account</h3>
                 
                 <div>
-                  <Label>Account</Label>
+                  <Label>To Account</Label>
                   <Select value={editFormData.credit_account_id} onValueChange={(value) => handleInputChange('credit_account_id', value)}>
                     <SelectTrigger>
                       <SelectValue />
@@ -2794,12 +2794,12 @@ const TransactionsPage = () => {
                 </div>
               </div>
 
-              {/* Credit Side */}
-              <div className="space-y-4 p-4 border border-red-200 rounded-lg bg-red-50">
-                <h3 className="font-semibold text-red-800">Credit</h3>
+              {/* To Side */}
+              <div className="space-y-4 p-4 border border-green-200 rounded-lg bg-green-50">
+                <h3 className="font-semibold text-green-800">To Account</h3>
                 
                 <div>
-                  <Label>Account</Label>
+                  <Label>To Account</Label>
                   <Select value={editFormData.credit_account_id} onValueChange={(value) => handleInputChange('credit_account_id', value)}>
                     <SelectTrigger>
                       <SelectValue />
