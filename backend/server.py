@@ -504,11 +504,20 @@ async def get_account_ledger(account_id: str):
 # Summary Routes
 @api_router.get("/summary", response_model=Summary)
 async def get_summary(bookId: str = "1"):
-    # Get all transactions for this book to calculate totals
-    transactions = await db.transactions.find({"bookId": bookId}).to_list(length=None)
+    # Get all accounts for this book
+    all_accounts = await db.accounts.find({"bookId": bookId}).to_list(length=None)
     
-    total_debit = sum(t.get("total_debit", 0) for t in transactions)
-    total_credit = sum(t.get("total_credit", 0) for t in transactions)
+    # Calculate total debit and credit from account balances (including opening balances)
+    total_debit = 0
+    total_credit = 0
+    
+    for account in all_accounts:
+        current_balance = float(account.get("current_balance", 0))
+        if current_balance > 0:
+            total_debit += current_balance
+        else:
+            total_credit += abs(current_balance)
+    
     net_difference = total_debit - total_credit
     
     # Get cash accounts balance for this book (sum of ALL cash category accounts)
