@@ -2649,45 +2649,88 @@ const TransactionsPage = () => {
             {filteredTransactions.length === 0 ? (
               <p className="text-slate-500">No transactions found</p>
             ) : (
-              filteredTransactions.map((transaction) => (
-                <div key={transaction.id} className="flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow">
-                  <div className="flex-1">
-                    <p className="font-medium">{transaction.narration}</p>
-                    <p className="text-sm text-slate-500">
-                      {new Date(transaction.date).toLocaleDateString('en-IN')}
-                    </p>
-                    <p className="text-sm text-slate-600">
-                      {transaction.entries.map(e => e.account_name).join(' → ')}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <div className="text-right">
-                      <p className="font-bold">{formatIndianCurrency(transaction.total_debit)}</p>
+              filteredTransactions.map((transaction) => {
+                const confirmationLevel = transaction.confirmation_level || 0;
+                const getConfirmationColor = (level) => {
+                  switch(level) {
+                    case 1: return 'border-l-4 border-l-yellow-500 bg-yellow-50';
+                    case 2: return 'border-l-4 border-l-blue-500 bg-blue-50';
+                    case 3: return 'border-l-4 border-l-green-500 bg-green-50';
+                    default: return 'border-l-4 border-l-gray-200';
+                  }
+                };
+                
+                return (
+                  <div key={transaction.id} className={`flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow ${getConfirmationColor(confirmationLevel)}`}>
+                    <div className="flex-1">
+                      <p className="font-medium">{transaction.narration}</p>
+                      <p className="text-sm text-slate-500">
+                        {new Date(transaction.date).toLocaleDateString('en-IN')}
+                      </p>
+                      <p className="text-sm text-slate-600">
+                        {transaction.entries.map(e => e.account_name).join(' → ')}
+                      </p>
                     </div>
-                    
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleEditTransaction(transaction)}>
-                          <Edit2 className="mr-2 h-4 w-4" />
-                          Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          onClick={() => setDeleteConfirmTransaction(transaction)}
-                          className="text-red-600"
+                    <div className="flex items-center gap-4">
+                      <div className="text-right">
+                        <p className="font-bold">{formatIndianCurrency(transaction.total_debit)}</p>
+                      </div>
+                      
+                      {/* 3-Tick Confirmation System */}
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => updateConfirmationLevel(transaction.id, confirmationLevel === 1 ? 0 : 1)}
+                          className={`w-6 h-6 rounded border-2 flex items-center justify-center text-xs font-bold transition-colors ${
+                            confirmationLevel === 1 ? 'bg-yellow-500 border-yellow-500 text-white' : 'border-yellow-500 text-yellow-500 hover:bg-yellow-50'
+                          }`}
+                          title="Level 1 Confirmation"
                         >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                          1
+                        </button>
+                        <button
+                          onClick={() => updateConfirmationLevel(transaction.id, confirmationLevel === 2 ? 0 : 2)}
+                          className={`w-6 h-6 rounded border-2 flex items-center justify-center text-xs font-bold transition-colors ${
+                            confirmationLevel === 2 ? 'bg-blue-500 border-blue-500 text-white' : 'border-blue-500 text-blue-500 hover:bg-blue-50'
+                          }`}
+                          title="Level 2 Confirmation"
+                        >
+                          2
+                        </button>
+                        <button
+                          onClick={() => updateConfirmationLevel(transaction.id, confirmationLevel === 3 ? 0 : 3)}
+                          className={`w-6 h-6 rounded border-2 flex items-center justify-center text-xs font-bold transition-colors ${
+                            confirmationLevel === 3 ? 'bg-green-500 border-green-500 text-white' : 'border-green-500 text-green-500 hover:bg-green-50'
+                          }`}
+                          title="Level 3 Confirmation"
+                        >
+                          3
+                        </button>
+                      </div>
+                      
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-8 w-8 p-0">
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEditTransaction(transaction)}>
+                            <Edit2 className="mr-2 h-4 w-4" />
+                            Edit
+                          </DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={() => setDeleteConfirmTransaction(transaction)}
+                            className="text-red-600"
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </CardContent>
