@@ -203,7 +203,8 @@ const Dashboard = () => {
 
   const fetchAccounts = async () => {
     try {
-      const response = await axios.get(`${API}/accounts`);
+      const bookId = GlobalState.activeBookId || '1';
+      const response = await axios.get(`${API}/accounts?bookId=${bookId}`);
       setAccounts(response.data);
     } catch (error) {
       console.error('Error fetching accounts:', error);
@@ -543,7 +544,8 @@ const AddTransaction = () => {
 
   const fetchAccounts = async () => {
     try {
-      const response = await axios.get(`${API}/accounts`);
+      const bookId = GlobalState.activeBookId || '1';
+      const response = await axios.get(`${API}/accounts?bookId=${bookId}`);
       setAccounts(response.data);
     } catch (error) {
       console.error('Error fetching accounts:', error);
@@ -876,7 +878,8 @@ const AccountsPage = () => {
 
   const fetchAccounts = async () => {
     try {
-      const response = await axios.get(`${API}/accounts`);
+      const bookId = GlobalState.activeBookId || '1';
+      const response = await axios.get(`${API}/accounts?bookId=${bookId}`);
       setAccounts(response.data);
     } catch (error) {
       console.error('Error fetching accounts:', error);
@@ -1587,7 +1590,8 @@ const CategoriesPage = () => {
 
   const fetchAccounts = async () => {
     try {
-      const response = await axios.get(`${API}/accounts`);
+      const bookId = GlobalState.activeBookId || '1';
+      const response = await axios.get(`${API}/accounts?bookId=${bookId}`);
       setAccounts(response.data);
     } catch (error) {
       console.error('Error fetching accounts:', error);
@@ -2136,7 +2140,8 @@ const TransactionsPage = () => {
 
   const fetchAccounts = async () => {
     try {
-      const response = await axios.get(`${API}/accounts`);
+      const bookId = GlobalState.activeBookId || '1';
+      const response = await axios.get(`${API}/accounts?bookId=${bookId}`);
       setAccounts(response.data);
     } catch (error) {
       console.error('Error fetching accounts:', error);
