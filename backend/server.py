@@ -272,8 +272,18 @@ async def delete_account(account_id: str):
     if transaction_count > 0:
         raise HTTPException(status_code=400, detail="Cannot delete account with existing transactions")
     
+    # Store in recycle bin before deleting
+    recycle_item = RecycleBinItem(
+        original_id=account_id,
+        item_type="account",
+        name=account["name"],
+        data=account,
+        bookId=account.get("bookId", "1")
+    )
+    await db.recycle_bin.insert_one(prepare_for_mongo(recycle_item.dict()))
+    
     await db.accounts.delete_one({"id": account_id})
-    return {"message": "Account deleted successfully"}
+    return {"message": "Account moved to recycle bin"}
 
 # Transaction Routes
 @api_router.post("/transactions", response_model=Transaction)
