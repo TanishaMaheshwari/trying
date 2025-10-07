@@ -845,6 +845,16 @@ const AddTransaction = () => {
               </div>
             </div>
 
+            <div className="flex items-center gap-2 mb-4">
+              <input
+                type="checkbox"
+                id="split-entry"
+                checked={formData.use_split_entry}
+                onChange={(e) => setFormData(prev => ({ ...prev, use_split_entry: e.target.checked }))}
+              />
+              <Label htmlFor="split-entry">Enable Split Entry</Label>
+            </div>
+
             <div className="flex gap-4">
               <Button type="submit" className="flex-1 bg-emerald-600 hover:bg-emerald-700" data-testid="submit-transaction-btn">
                 Record Transaction
