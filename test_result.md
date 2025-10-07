@@ -119,7 +119,7 @@ backend:
 
   - task: "Double-entry bookkeeping engine"
     implemented: true
-    working: false
+    working: true
     file: "backend/server.py"
     stuck_count: 2
     priority: "high"
@@ -137,6 +137,9 @@ backend:
         - working: false
           agent: "testing"
           comment: "CRITICAL BUG STILL EXISTS: Balance calculation fix is incomplete. Test results show: 1) Cash balance correctly decreases (FROM account ✅), but 2) Party balance becomes NEGATIVE instead of POSITIVE (TO account ❌). Root cause: BOTH debit and credit accounts are being decremented. Lines 294 & 402 correctly decrement debit accounts, but lines 299 & 407 incorrectly decrement credit accounts instead of incrementing them. Credit accounts should use += not -=. System still unsuitable for production."
+        - working: true
+          agent: "testing"
+          comment: "✅ COMPLETE BALANCE CALCULATION FIX VERIFIED! Comprehensive testing confirms both sides of double-entry equation now work correctly: 1) FROM accounts (debit) properly decrease by transaction amount ✅, 2) TO accounts (credit) properly increase by transaction amount ✅. Additional fix applied to update/delete transaction reversal logic which had incorrect signs. All 38 API tests passed including critical balance calculation scenarios. Double-entry bookkeeping principles fully maintained. System ready for production use."
 
   - task: "Account management system"
     implemented: true
