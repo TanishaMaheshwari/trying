@@ -382,6 +382,10 @@ const AddTransaction = () => {
 // Accounts Management Component
 const AccountsPage = () => {
   const [accounts, setAccounts] = useState([]);
+  const [editingAccount, setEditingAccount] = useState(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editFormData, setEditFormData] = useState({ name: '', category: '' });
+  const [deleteConfirmAccount, setDeleteConfirmAccount] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -407,6 +411,40 @@ const AccountsPage = () => {
     return colors[category] || 'bg-gray-100 text-gray-800';
   };
 
+  const handleEditAccount = (account) => {
+    setEditingAccount(account);
+    setEditFormData({ name: account.name, category: account.category });
+    setShowEditDialog(true);
+  };
+
+  const handleUpdateAccount = async () => {
+    try {
+      await axios.put(`${API}/accounts/${editingAccount.id}`, editFormData);
+      setShowEditDialog(false);
+      setEditingAccount(null);
+      setEditFormData({ name: '', category: '' });
+      fetchAccounts();
+    } catch (error) {
+      console.error('Error updating account:', error);
+      alert('Error updating account');
+    }
+  };
+
+  const handleDeleteAccount = async (accountId) => {
+    try {
+      await axios.delete(`${API}/accounts/${accountId}`);
+      setDeleteConfirmAccount(null);
+      fetchAccounts();
+    } catch (error) {
+      console.error('Error deleting account:', error);
+      if (error.response?.data?.detail?.includes('existing transactions')) {
+        alert('Cannot delete account with existing transactions');
+      } else {
+        alert('Error deleting account');
+      }
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
@@ -426,18 +464,43 @@ const AccountsPage = () => {
           ) : (
             <div className="space-y-4">
               {accounts.map((account) => (
-                <div key={account.id} className="flex justify-between items-center p-4 border rounded-lg" data-testid={`account-${account.id}`}>
+                <div key={account.id} className="flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow" data-testid={`account-${account.id}`}>
                   <div>
                     <h3 className="font-semibold">{account.name}</h3>
                     <Badge className={getCategoryColor(account.category)}>
                       {account.category}
                     </Badge>
                   </div>
-                  <div className="text-right">
-                    <p className={`font-bold text-lg ${account.current_balance >= 0 ? 'text-emerald-600' : 'text-red-600'}`} data-testid={`account-balance-${account.id}`}>
-                      ₹{account.current_balance.toLocaleString()}
-                    </p>
-                    <p className="text-sm text-slate-500">Current Balance</p>
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <p className={`font-bold text-lg ${account.current_balance >= 0 ? 'text-emerald-600' : 'text-red-600'}`} data-testid={`account-balance-${account.id}`}>
+                        ₹{account.current_balance.toLocaleString()}
+                      </p>
+                      <p className="text-sm text-slate-500">Current Balance</p>
+                    </div>
+                    
+                    {/* Actions Dropdown */}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0" data-testid={`account-actions-${account.id}`}>
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleEditAccount(account)} data-testid={`edit-account-${account.id}`}>
+                          <Edit2 className="mr-2 h-4 w-4" />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => setDeleteConfirmAccount(account)} 
+                          className="text-red-600"
+                          data-testid={`delete-account-${account.id}`}
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               ))}
@@ -445,6 +508,78 @@ const AccountsPage = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Edit Account Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent data-testid="edit-account-dialog">
+          <DialogHeader>
+            <DialogTitle>Edit Account</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="edit-account-name">Account Name</Label>
+              <Input
+                id="edit-account-name"
+                placeholder="Enter account name"
+                value={editFormData.name}
+                onChange={(e) => setEditFormData(prev => ({ ...prev, name: e.target.value }))}
+                data-testid="edit-account-name-input"
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-account-category">Category</Label>
+              <Select value={editFormData.category} onValueChange={(value) => setEditFormData(prev => ({ ...prev, category: value }))} data-testid="edit-account-category-select">
+                <SelectTrigger>
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Capital">Capital</SelectItem>
+                  <SelectItem value="Party">Party</SelectItem>
+                  <SelectItem value="Cash">Cash</SelectItem>
+                  <SelectItem value="Other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleUpdateAccount} className="flex-1" data-testid="save-account-changes-btn">
+                Save Changes
+              </Button>
+              <Button variant="outline" onClick={() => setShowEditDialog(false)} data-testid="cancel-edit-btn">
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Alert Dialog */}
+      <AlertDialog open={!!deleteConfirmAccount} onOpenChange={() => setDeleteConfirmAccount(null)}>
+        <AlertDialogContent data-testid="delete-confirm-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Account</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete "{deleteConfirmAccount?.name}"? This action cannot be undone.
+              {deleteConfirmAccount && (
+                <div className="mt-2 p-2 bg-amber-50 border border-amber-200 rounded">
+                  <p className="text-sm text-amber-800">
+                    <strong>Note:</strong> Accounts with existing transactions cannot be deleted.
+                  </p>
+                </div>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="cancel-delete-btn">Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => handleDeleteAccount(deleteConfirmAccount.id)}
+              className="bg-red-600 hover:bg-red-700"
+              data-testid="confirm-delete-btn"
+            >
+              Delete Account
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
