@@ -147,8 +147,18 @@ async def update_category(category_id: str, category_data: AccountCategoryCreate
     if not category:
         raise HTTPException(status_code=404, detail="Category not found")
     
+    old_name = category["name"]
     update_data = category_data.dict()
+    
+    # Update category
     await db.categories.update_one({"id": category_id}, {"$set": update_data})
+    
+    # If name changed, update all accounts with this category
+    if old_name != category_data.name:
+        await db.accounts.update_many(
+            {"category": old_name},
+            {"$set": {"category": category_data.name}}
+        )
     
     updated_category = await db.categories.find_one({"id": category_id})
     return AccountCategory(**parse_from_mongo(updated_category))
