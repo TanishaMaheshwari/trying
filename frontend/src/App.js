@@ -1047,7 +1047,7 @@ const AccountsPage = () => {
 
       <Card data-testid="accounts-list-card">
         <CardHeader>
-          <CardTitle>All Accounts ({filteredAccounts.length})</CardTitle>
+          <CardTitle>All Accounts ({filteredAccounts.length} of {accounts.length})</CardTitle>
         </CardHeader>
         <CardContent>
           {filteredAccounts.length === 0 ? (
