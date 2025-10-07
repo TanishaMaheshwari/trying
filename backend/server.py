@@ -487,14 +487,16 @@ async def delete_transaction(transaction_id: str):
     for entry in existing_transaction["entries"]:
         account_id = entry["account_id"]
         if entry["debit_amount"] > 0:
+            # This account had money coming IN, reverse by decreasing balance
             await db.accounts.update_one(
                 {"id": account_id},
-                {"$inc": {"current_balance": entry["debit_amount"]}}
+                {"$inc": {"current_balance": -entry["debit_amount"]}}
             )
         if entry["credit_amount"] > 0:
+            # This account had money going OUT, reverse by increasing balance
             await db.accounts.update_one(
                 {"id": account_id},
-                {"$inc": {"current_balance": -entry["credit_amount"]}}
+                {"$inc": {"current_balance": entry["credit_amount"]}}
             )
     
     # Delete the transaction
