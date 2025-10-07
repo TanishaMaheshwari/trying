@@ -1321,69 +1321,85 @@ const AccountLedger = () => {
   };
 
   const exportToImage = () => {
-    // Use html2canvas to capture the ledger table as image
-    const tableElement = document.querySelector('.ledger-table');
-    if (tableElement) {
-      // Create a temporary div with only the data we want to capture
-      const exportDiv = document.createElement('div');
-      exportDiv.innerHTML = `
-        <div style="padding: 20px; background: white;">
-          <h2 style="margin-bottom: 20px;">${ledgerData.account.name} Ledger</h2>
-          <table style="width: 100%; border-collapse: collapse;">
-            <thead>
-              <tr style="background: #f5f5f5;">
-                <th style="border: 1px solid #ddd; padding: 8px;">Date</th>
-                <th style="border: 1px solid #ddd; padding: 8px;">Narration</th>
-                <th style="border: 1px solid #ddd; padding: 8px;">Debit</th>
-                <th style="border: 1px solid #ddd; padding: 8px;">Credit</th>
-                <th style="border: 1px solid #ddd; padding: 8px;">Balance</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${ledgerData.ledger_entries.map(entry => `
-                <tr>
-                  <td style="border: 1px solid #ddd; padding: 8px;">${new Date(entry.date).toLocaleDateString('en-IN')}</td>
-                  <td style="border: 1px solid #ddd; padding: 8px;">${entry.narration}</td>
-                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${entry.debit_amount > 0 ? formatIndianCurrency(entry.debit_amount) : '-'}</td>
-                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${entry.credit_amount > 0 ? formatIndianCurrency(entry.credit_amount) : '-'}</td>
-                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${formatIndianCurrency(entry.balance)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-          <div style="margin-top: 20px; font-size: 18px; font-weight: bold;">
+    try {
+      // Create SVG for better image export
+      const svgContent = `
+        <svg width="800" height="${100 + (ledgerData.ledger_entries.length * 30) + 100}" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="${100 + (ledgerData.ledger_entries.length * 30) + 100}" fill="white"/>
+          
+          <!-- Title -->
+          <text x="20" y="30" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">
+            ${ledgerData.account.name} Ledger
+          </text>
+          
+          <!-- Table Header -->
+          <rect x="20" y="60" width="760" height="25" fill="#f5f5f5" stroke="#ddd"/>
+          <text x="30" y="77" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">Date</text>
+          <text x="150" y="77" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">Narration</text>
+          <text x="400" y="77" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">Debit</text>
+          <text x="500" y="77" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">Credit</text>
+          <text x="600" y="77" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">Balance</text>
+          
+          ${ledgerData.ledger_entries.map((entry, index) => `
+            <!-- Row ${index} -->
+            <rect x="20" y="${85 + (index * 25)}" width="760" height="25" fill="white" stroke="#ddd"/>
+            <text x="30" y="${102 + (index * 25)}" font-family="Arial, sans-serif" font-size="11" fill="black">
+              ${new Date(entry.date).toLocaleDateString('en-IN')}
+            </text>
+            <text x="150" y="${102 + (index * 25)}" font-family="Arial, sans-serif" font-size="11" fill="black">
+              ${entry.narration.length > 25 ? entry.narration.substring(0, 25) + '...' : entry.narration}
+            </text>
+            <text x="400" y="${102 + (index * 25)}" font-family="Arial, sans-serif" font-size="11" text-anchor="end" fill="black">
+              ${entry.debit_amount > 0 ? formatIndianCurrency(entry.debit_amount) : '-'}
+            </text>
+            <text x="500" y="${102 + (index * 25)}" font-family="Arial, sans-serif" font-size="11" text-anchor="end" fill="black">
+              ${entry.credit_amount > 0 ? formatIndianCurrency(entry.credit_amount) : '-'}
+            </text>
+            <text x="680" y="${102 + (index * 25)}" font-family="Arial, sans-serif" font-size="11" text-anchor="end" fill="black">
+              ${formatIndianCurrency(entry.balance)}
+            </text>
+          `).join('')}
+          
+          <!-- Closing Balance -->
+          <text x="20" y="${120 + (ledgerData.ledger_entries.length * 25)}" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">
             Closing Balance: ${formatIndianCurrency(ledgerData.closing_balance)}
-          </div>
-        </div>
+          </text>
+        </svg>
       `;
+
+      // Convert SVG to image and download
+      const svgBlob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+      const svgUrl = URL.createObjectURL(svgBlob);
       
-      // Create a temporary canvas and download as image
-      document.body.appendChild(exportDiv);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 800;
+        canvas.height = 100 + (ledgerData.ledger_entries.length * 30) + 100;
+        
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.drawImage(img, 0, 0);
+        
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${ledgerData.account.name}_ledger.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          URL.revokeObjectURL(svgUrl);
+        }, 'image/png');
+      };
       
-      // Simple image export using canvas
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = 800;
-      canvas.height = 600;
-      
-      ctx.fillStyle = 'white';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      
-      ctx.fillStyle = 'black';
-      ctx.font = '16px Arial';
-      ctx.fillText(`${ledgerData.account.name} Ledger`, 20, 30);
-      
-      // Create download link
-      canvas.toBlob(blob => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${ledgerData.account.name}_ledger.png`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-      
-      document.body.removeChild(exportDiv);
+      img.src = svgUrl;
+    } catch (error) {
+      console.error('Error exporting image:', error);
+      alert('Error exporting image. Please try again.');
     }
   };
 
