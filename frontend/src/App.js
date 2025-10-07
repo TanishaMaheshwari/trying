@@ -1134,6 +1134,7 @@ const AccountsPage = () => {
   });
   const [deleteConfirmAccount, setDeleteConfirmAccount] = useState(null);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     fetchAccounts();
