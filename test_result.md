@@ -242,3 +242,5 @@ test_plan:
 agent_communication:
     - agent: "main"
       message: "Bookkeeping application is fully operational with comprehensive features. All services running successfully on ports 3000 (frontend) and 8001 (backend). System ready for user enhancement requests."
+    - agent: "testing"
+      message: "Backend verification complete after UI terminology changes from Debit/Credit to From/To. All core bookkeeping functionality verified working correctly. Backend maintains debit_amount and credit_amount fields internally as expected. Double-entry bookkeeping rules enforced, balance calculations accurate, transaction data structure proper. All 22 API tests passed including validation, CRUD operations, and error handling. System ready for production use."
