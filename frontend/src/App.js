@@ -824,12 +824,12 @@ const AddTransaction = () => {
                   </div>
                 </div>
 
-                {/* Credit Side */}
-                <div className="space-y-4 p-4 border border-red-200 rounded-lg bg-red-50">
-                  <h3 className="font-semibold text-red-800">Credit</h3>
+                {/* To Side */}
+                <div className="space-y-4 p-4 border border-green-200 rounded-lg bg-green-50">
+                  <h3 className="font-semibold text-green-800">To Account</h3>
                   
                   <div>
-                    <Label htmlFor="credit-account">Account</Label>
+                    <Label htmlFor="credit-account">To Account</Label>
                     <div className="relative">
                       <Input
                         id="credit-account-input"
