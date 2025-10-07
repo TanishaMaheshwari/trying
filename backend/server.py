@@ -1,0 +1,274 @@
+from fastapi import FastAPI, APIRouter, HTTPException
+from dotenv import load_dotenv
+from starlette.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
+import os
+import logging
+from pathlib import Path
+from pydantic import BaseModel, Field
+from typing import List, Optional, Dict, Any
+import uuid
+from datetime import datetime, timezone
+from enum import Enum
+
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+# MongoDB connection
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+# Create the main app without a prefix
+app = FastAPI()
+
+# Create a router with the /api prefix
+api_router = APIRouter(prefix="/api")
+
+# Enums and Models
+class AccountCategory(str, Enum):
+    CAPITAL = "Capital"
+    PARTY = "Party" 
+    CASH = "Cash"
+    OTHER = "Other"
+
+class Account(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    category: AccountCategory
+    current_balance: float = 0.0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AccountCreate(BaseModel):
+    name: str
+    category: AccountCategory
+
+class TransactionEntry(BaseModel):
+    account_id: str
+    account_name: str
+    debit_amount: float = 0.0
+    credit_amount: float = 0.0
+
+class Transaction(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    narration: str
+    entries: List[TransactionEntry]
+    total_debit: float
+    total_credit: float
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TransactionCreate(BaseModel):
+    narration: str
+    debit_account_id: str
+    debit_amount: float
+    credit_account_id: str
+    credit_amount: float
+    date: Optional[datetime] = None
+
+class Summary(BaseModel):
+    total_debit: float
+    total_credit: float
+    net_difference: float
+    cash_balance: float
+    total_accounts: int
+    total_transactions: int
+
+# Helper functions
+def prepare_for_mongo(data):
+    """Convert datetime objects to ISO strings for MongoDB storage"""
+    if isinstance(data.get('date'), datetime):
+        data['date'] = data['date'].isoformat()
+    if isinstance(data.get('created_at'), datetime):
+        data['created_at'] = data['created_at'].isoformat()
+    return data
+
+def parse_from_mongo(item):
+    """Convert ISO strings back to datetime objects from MongoDB"""
+    if isinstance(item.get('date'), str):
+        item['date'] = datetime.fromisoformat(item['date'].replace('Z', '+00:00'))
+    if isinstance(item.get('created_at'), str):
+        item['created_at'] = datetime.fromisoformat(item['created_at'].replace('Z', '+00:00'))
+    return item
+
+# Account Routes
+@api_router.post("/accounts", response_model=Account)
+async def create_account(account_data: AccountCreate):
+    account = Account(**account_data.dict())
+    account_dict = prepare_for_mongo(account.dict())
+    await db.accounts.insert_one(account_dict)
+    return account
+
+@api_router.get("/accounts", response_model=List[Account])
+async def get_accounts():
+    accounts = await db.accounts.find().to_list(length=None)
+    return [Account(**parse_from_mongo(account)) for account in accounts]
+
+@api_router.get("/accounts/{account_id}", response_model=Account)
+async def get_account(account_id: str):
+    account = await db.accounts.find_one({"id": account_id})
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    return Account(**parse_from_mongo(account))
+
+@api_router.put("/accounts/{account_id}", response_model=Account)
+async def update_account(account_id: str, account_data: AccountCreate):
+    account = await db.accounts.find_one({"id": account_id})
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    
+    update_data = account_data.dict()
+    await db.accounts.update_one({"id": account_id}, {"$set": update_data})
+    
+    updated_account = await db.accounts.find_one({"id": account_id})
+    return Account(**parse_from_mongo(updated_account))
+
+@api_router.delete("/accounts/{account_id}")
+async def delete_account(account_id: str):
+    # Check if account exists
+    account = await db.accounts.find_one({"id": account_id})
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    
+    # Check if account is used in any transactions
+    transaction_count = await db.transactions.count_documents({
+        "$or": [
+            {"entries.account_id": account_id}
+        ]
+    })
+    
+    if transaction_count > 0:
+        raise HTTPException(status_code=400, detail="Cannot delete account with existing transactions")
+    
+    await db.accounts.delete_one({"id": account_id})
+    return {"message": "Account deleted successfully"}
+
+# Transaction Routes
+@api_router.post("/transactions", response_model=Transaction)
+async def create_transaction(transaction_data: TransactionCreate):
+    # Validate accounts exist
+    debit_account = await db.accounts.find_one({"id": transaction_data.debit_account_id})
+    credit_account = await db.accounts.find_one({"id": transaction_data.credit_account_id})
+    
+    if not debit_account:
+        raise HTTPException(status_code=404, detail="Debit account not found")
+    if not credit_account:
+        raise HTTPException(status_code=404, detail="Credit account not found")
+    
+    # Validate debit and credit amounts are equal
+    if transaction_data.debit_amount != transaction_data.credit_amount:
+        raise HTTPException(status_code=400, detail="Debit and credit amounts must be equal")
+    
+    # Create transaction entries
+    entries = [
+        TransactionEntry(
+            account_id=transaction_data.debit_account_id,
+            account_name=debit_account["name"],
+            debit_amount=transaction_data.debit_amount,
+            credit_amount=0.0
+        ),
+        TransactionEntry(
+            account_id=transaction_data.credit_account_id,
+            account_name=credit_account["name"],
+            debit_amount=0.0,
+            credit_amount=transaction_data.credit_amount
+        )
+    ]
+    
+    # Create transaction
+    transaction = Transaction(
+        narration=transaction_data.narration,
+        entries=entries,
+        total_debit=transaction_data.debit_amount,
+        total_credit=transaction_data.credit_amount,
+        date=transaction_data.date or datetime.now(timezone.utc)
+    )
+    
+    # Save transaction
+    transaction_dict = prepare_for_mongo(transaction.dict())
+    await db.transactions.insert_one(transaction_dict)
+    
+    # Update account balances
+    await db.accounts.update_one(
+        {"id": transaction_data.debit_account_id},
+        {"$inc": {"current_balance": transaction_data.debit_amount}}
+    )
+    
+    await db.accounts.update_one(
+        {"id": transaction_data.credit_account_id},
+        {"$inc": {"current_balance": -transaction_data.credit_amount}}
+    )
+    
+    return transaction
+
+@api_router.get("/transactions", response_model=List[Transaction])
+async def get_transactions(limit: int = 100):
+    transactions = await db.transactions.find().sort("date", -1).limit(limit).to_list(length=None)
+    return [Transaction(**parse_from_mongo(transaction)) for transaction in transactions]
+
+@api_router.get("/transactions/{transaction_id}", response_model=Transaction)
+async def get_transaction(transaction_id: str):
+    transaction = await db.transactions.find_one({"id": transaction_id})
+    if not transaction:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    return Transaction(**parse_from_mongo(transaction))
+
+# Summary Routes
+@api_router.get("/summary", response_model=Summary)
+async def get_summary():
+    # Get all transactions to calculate totals
+    transactions = await db.transactions.find().to_list(length=None)
+    
+    total_debit = sum(t.get("total_debit", 0) for t in transactions)
+    total_credit = sum(t.get("total_credit", 0) for t in transactions)
+    net_difference = total_debit - total_credit
+    
+    # Get cash accounts balance
+    cash_accounts = await db.accounts.find({"category": "Cash"}).to_list(length=None)
+    cash_balance = sum(account.get("current_balance", 0) for account in cash_accounts)
+    
+    # Get counts
+    total_accounts = await db.accounts.count_documents({})
+    total_transactions = await db.transactions.count_documents({})
+    
+    return Summary(
+        total_debit=total_debit,
+        total_credit=total_credit,
+        net_difference=net_difference,
+        cash_balance=cash_balance,
+        total_accounts=total_accounts,
+        total_transactions=total_transactions
+    )
+
+# Categories Route
+@api_router.get("/categories")
+async def get_categories():
+    return {"categories": [category.value for category in AccountCategory]}
+
+# Root route
+@api_router.get("/")
+async def root():
+    return {"message": "Bookkeeping API is running"}
+
+# Include the router in the main app
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    client.close()
