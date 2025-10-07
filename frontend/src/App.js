@@ -203,7 +203,8 @@ const Dashboard = () => {
 
   const fetchAccounts = async () => {
     try {
-      const bookId = GlobalState.activeBookId || '1';
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
+      console.log('Fetching accounts for bookId:', bookId);
       const response = await axios.get(`${API}/accounts?bookId=${bookId}`);
       setAccounts(response.data);
     } catch (error) {
@@ -549,7 +550,8 @@ const AddTransaction = () => {
 
   const fetchAccounts = async () => {
     try {
-      const bookId = GlobalState.activeBookId || '1';
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
+      console.log('Fetching accounts for bookId:', bookId);
       const response = await axios.get(`${API}/accounts?bookId=${bookId}`);
       setAccounts(response.data);
     } catch (error) {
@@ -1013,7 +1015,8 @@ const AccountsPage = () => {
 
   const fetchAccounts = async () => {
     try {
-      const bookId = GlobalState.activeBookId || '1';
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
+      console.log('Fetching accounts for bookId:', bookId);
       const response = await axios.get(`${API}/accounts?bookId=${bookId}`);
       setAccounts(response.data);
     } catch (error) {
@@ -1725,7 +1728,8 @@ const CategoriesPage = () => {
 
   const fetchAccounts = async () => {
     try {
-      const bookId = GlobalState.activeBookId || '1';
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
+      console.log('Fetching accounts for bookId:', bookId);
       const response = await axios.get(`${API}/accounts?bookId=${bookId}`);
       setAccounts(response.data);
     } catch (error) {
@@ -2275,7 +2279,8 @@ const TransactionsPage = () => {
 
   const fetchAccounts = async () => {
     try {
-      const bookId = GlobalState.activeBookId || '1';
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
+      console.log('Fetching accounts for bookId:', bookId);
       const response = await axios.get(`${API}/accounts?bookId=${bookId}`);
       setAccounts(response.data);
     } catch (error) {
