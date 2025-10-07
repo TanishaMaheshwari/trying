@@ -237,8 +237,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "System is production-ready and fully functional"
-  stuck_tasks: []
+    - "Double-entry bookkeeping engine balance calculation fix"
+  stuck_tasks: 
+    - "Double-entry bookkeeping engine"
   test_all: false
   test_priority: "high_first"
 
