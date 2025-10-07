@@ -197,6 +197,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ SEPARATE NARRATION FUNCTIONALITY FULLY IMPLEMENTED AND VERIFIED! Comprehensive testing confirms: 1) Transaction model correctly supports debit_narration and credit_narration fields ✅, 2) POST /api/transactions stores separate narrations correctly ✅, 3) Cash account ledger shows debit_narration when viewing FROM account ✅, 4) Party account ledger shows credit_narration when viewing TO account ✅, 5) PUT /api/transactions updates separate narrations correctly ✅, 6) Fallback to general narration works when separate narrations not provided ✅. The main bug fix is complete - FROM account narration appears in FROM account ledger, TO account narration appears in TO account ledger. All 58 API tests passed."
+        - working: true
+          agent: "testing"
+          comment: "🎯 SEPARATE NARRATION FUNCTIONALITY COMPLETELY VERIFIED! Final testing confirms the narration display logic fix: ✅ FROM account (debit_account_id) with CREDIT entry correctly shows debit_narration ✅ TO account (credit_account_id) with DEBIT entry correctly shows credit_narration ✅ Ledger narration logic fixed in lines 559-564 to properly map account types to narrations ✅ Transaction updates with separate narrations working correctly ✅ Fallback to general narration when separate narrations not provided. All comprehensive tests passed. The separate narration bug is completely fixed."
 
   - task: "Delete all data functionality"
     implemented: true
