@@ -273,6 +273,27 @@ def main():
     print("\n📊 Testing Summary...")
     tester.test_get_summary()
     
+    # Test edit and delete functionality
+    print("\n✏️ Testing Edit and Delete Functionality...")
+    
+    # Test updating existing account
+    tester.test_update_account(cash_account_id, "Main Cash Account", "Cash")
+    
+    # Test updating non-existent account
+    tester.test_update_nonexistent_account()
+    
+    # Test deleting account with transactions (should fail)
+    tester.test_delete_account_with_transactions(cash_account_id)
+    
+    # Test deleting non-existent account
+    tester.test_delete_nonexistent_account()
+    
+    # Create a new account without transactions for deletion test
+    test_delete_account_id = tester.test_create_account("Account to Delete", "Other")
+    if test_delete_account_id:
+        # Test deleting account without transactions (should succeed)
+        tester.test_delete_account_without_transactions(test_delete_account_id)
+    
     # Print results
     print("\n" + "=" * 50)
     print(f"📊 Test Results: {tester.tests_passed}/{tester.tests_run} tests passed")
