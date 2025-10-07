@@ -1701,19 +1701,9 @@ const CategoriesPage = () => {
 
 // Settings Component
 const SettingsPage = () => {
-  const [settings, setSettings] = useState({
-    theme: 'light',
-    drLabel: 'debit-credit',
-    language: 'english'
-  });
-  const [tempSettings, setTempSettings] = useState({
-    theme: 'light',
-    drLabel: 'debit-credit',
-    language: 'english'
-  });
-  const [books, setBooks] = useState([
-    { id: '1', name: 'NS Cashbook', isActive: true }
-  ]);
+  const [settings, setSettings] = useState(GlobalState.settings);
+  const [tempSettings, setTempSettings] = useState(GlobalState.settings);
+  const [books, setBooks] = useState(GlobalState.books);
   const [showCreateBook, setShowCreateBook] = useState(false);
   const [showRecycleBin, setShowRecycleBin] = useState(false);
   const [newBookName, setNewBookName] = useState('');
@@ -1736,20 +1726,39 @@ const SettingsPage = () => {
     { value: 'hinglish', label: 'Hinglish' }
   ];
 
+  useEffect(() => {
+    // Load settings from GlobalState
+    setSettings(GlobalState.settings);
+    setTempSettings(GlobalState.settings);
+    setBooks(GlobalState.books);
+  }, []);
+
   const saveAppearanceSettings = () => {
-    setSettings(prev => ({ 
-      ...prev, 
+    const newSettings = { 
+      ...settings, 
       theme: tempSettings.theme, 
       language: tempSettings.language 
-    }));
+    };
+    setSettings(newSettings);
+    GlobalState.settings = newSettings;
+    
+    // Apply theme changes
+    if (newSettings.theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    
     alert('Appearance settings saved successfully!');
   };
 
   const saveTranslationSettings = () => {
-    setSettings(prev => ({ 
-      ...prev, 
+    const newSettings = { 
+      ...settings, 
       drLabel: tempSettings.drLabel 
-    }));
+    };
+    setSettings(newSettings);
+    GlobalState.settings = newSettings;
     alert('Translation settings saved successfully!');
   };
 
