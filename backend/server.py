@@ -281,6 +281,8 @@ async def create_transaction(transaction_data: TransactionCreate, bookId: str = 
     # Create transaction
     transaction = Transaction(
         narration=transaction_data.narration,
+        debit_narration=transaction_data.debit_narration,
+        credit_narration=transaction_data.credit_narration,
         entries=entries,
         total_debit=transaction_data.debit_amount,
         total_credit=transaction_data.credit_amount,
