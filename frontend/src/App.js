@@ -671,6 +671,7 @@ const AddTransaction = () => {
         debit_narration: '',
         credit_narration: '',
         debit_account_id: '',
+        debit_account_name: '',
         debit_amount: '',
         credit_account_id: '',
         credit_amount: '',
