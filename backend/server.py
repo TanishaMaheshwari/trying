@@ -394,6 +394,8 @@ async def update_transaction(transaction_id: str, transaction_data: TransactionC
     # Update transaction
     update_data = {
         "narration": transaction_data.narration,
+        "debit_narration": transaction_data.debit_narration,
+        "credit_narration": transaction_data.credit_narration,
         "entries": [entry.dict() for entry in entries],
         "total_debit": transaction_data.debit_amount,
         "total_credit": transaction_data.credit_amount,
