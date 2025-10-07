@@ -1418,13 +1418,26 @@ def main():
     # Setup
     tester = BookkeepingAPITester()
     
-    # CRITICAL TEST FIRST: User-Reported Ledger Balance Bug
-    print("\n🔥 RUNNING CRITICAL USER-REPORTED LEDGER BALANCE BUG TEST FIRST...")
+    # CRITICAL TEST FIRST: Double-Entry Ledger Side Issue
+    print("\n🔥 RUNNING CRITICAL DOUBLE-ENTRY LEDGER SIDE TEST FIRST...")
+    ledger_side_success = tester.test_double_entry_ledger_side_issue()
+    
+    if not ledger_side_success:
+        print("\n❌ CRITICAL DOUBLE-ENTRY LEDGER SIDE TEST FAILED!")
+        print("   The exact ledger side issue reported by the user is NOT fixed.")
+        print("   DAGA JI ledger entries are showing on wrong side (CREDIT instead of DEBIT).")
+        print("   Stopping further tests due to critical failure.")
+        return 1
+    
+    print("\n✅ CRITICAL DOUBLE-ENTRY LEDGER SIDE TEST PASSED!")
+    
+    # SECONDARY TEST: User-Reported Ledger Balance Bug
+    print("\n🔥 RUNNING CRITICAL USER-REPORTED LEDGER BALANCE BUG TEST...")
     user_bug_fix_success = tester.test_user_reported_ledger_balance_bug()
     
     if not user_bug_fix_success:
         print("\n❌ CRITICAL USER-REPORTED LEDGER BALANCE BUG TEST FAILED!")
-        print("   The exact issue reported by the user is NOT fixed.")
+        print("   The exact balance calculation issue reported by the user is NOT fixed.")
         print("   Stopping further tests due to critical failure.")
         return 1
     
