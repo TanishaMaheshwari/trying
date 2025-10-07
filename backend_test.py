@@ -506,6 +506,17 @@ def main():
         return 1
     
     print("\n✅ CRITICAL BALANCE CALCULATION TEST PASSED!")
+    
+    # Test update transaction balance calculation
+    print("\n🔄 TESTING UPDATE TRANSACTION BALANCE CALCULATION...")
+    update_balance_success = tester.test_update_transaction_balance_calculation()
+    
+    if not update_balance_success:
+        print("\n❌ UPDATE TRANSACTION BALANCE CALCULATION FAILED!")
+        print("   System has issues with transaction updates.")
+        return 1
+    
+    print("\n✅ UPDATE TRANSACTION BALANCE CALCULATION PASSED!")
     print("   Continuing with comprehensive API tests...")
     
     # Test basic endpoints
