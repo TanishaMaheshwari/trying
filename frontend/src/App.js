@@ -945,10 +945,14 @@ const AccountsPage = () => {
 
   const handleUpdateAccount = async () => {
     try {
-      await axios.put(`${API}/accounts/${editingAccount.id}`, editFormData);
+      const updateData = {
+        ...editFormData,
+        opening_balance: parseFloat(editFormData.opening_balance) || 0
+      };
+      await axios.put(`${API}/accounts/${editingAccount.id}`, updateData);
       setShowEditDialog(false);
       setEditingAccount(null);
-      setEditFormData({ name: '', category: '' });
+      setEditFormData({ name: '', category: '', opening_balance: '', opening_balance_type: 'Dr' });
       fetchAccounts();
     } catch (error) {
       console.error('Error updating account:', error);
