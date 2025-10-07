@@ -247,8 +247,7 @@ metadata:
 test_plan:
   current_focus:
     - "Double-entry bookkeeping engine balance calculation fix"
-  stuck_tasks: 
-    - "Double-entry bookkeeping engine"
+  stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
