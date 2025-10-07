@@ -835,6 +835,7 @@ const AccountsPage = () => {
   const [filteredAccounts, setFilteredAccounts] = useState([]);
   const [sortBy, setSortBy] = useState('name');
   const [filterBy, setFilterBy] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
   const [editingAccount, setEditingAccount] = useState(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddAccount, setShowAddAccount] = useState(false);
@@ -855,7 +856,7 @@ const AccountsPage = () => {
 
   useEffect(() => {
     handleFilterAndSort();
-  }, [accounts, sortBy, filterBy]);
+  }, [accounts, sortBy, filterBy, searchTerm]);
 
   const fetchAccounts = async () => {
     try {
