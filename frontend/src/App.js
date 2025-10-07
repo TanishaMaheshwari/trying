@@ -2055,7 +2055,7 @@ const TransactionsPage = () => {
 
   const fetchTransactions = async () => {
     try {
-      const response = await axios.get(`${API}/transactions?limit=50`);
+      const response = await axios.get(`${API}/transactions?limit=100`);
       setTransactions(response.data);
     } catch (error) {
       console.error('Error fetching transactions:', error);
@@ -2069,6 +2069,59 @@ const TransactionsPage = () => {
     } catch (error) {
       console.error('Error fetching accounts:', error);
     }
+  };
+
+  const handleFilterAndSort = () => {
+    let filtered = [...transactions];
+    
+    // Apply search filter
+    if (searchTerm.trim()) {
+      filtered = filtered.filter(transaction => 
+        transaction.narration.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        transaction.entries.some(entry => 
+          entry.account_name.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+      );
+    }
+    
+    // Apply amount filter
+    if (filterBy === 'high-amount') {
+      filtered = filtered.filter(transaction => transaction.total_debit >= 10000);
+    } else if (filterBy === 'low-amount') {
+      filtered = filtered.filter(transaction => transaction.total_debit < 10000);
+    } else if (filterBy === 'today') {
+      const today = new Date().toDateString();
+      filtered = filtered.filter(transaction => 
+        new Date(transaction.date).toDateString() === today
+      );
+    } else if (filterBy === 'this-month') {
+      const thisMonth = new Date().getMonth();
+      const thisYear = new Date().getFullYear();
+      filtered = filtered.filter(transaction => {
+        const transDate = new Date(transaction.date);
+        return transDate.getMonth() === thisMonth && transDate.getFullYear() === thisYear;
+      });
+    }
+    
+    // Apply sort
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case 'recent':
+          return new Date(b.date) - new Date(a.date);
+        case 'oldest':
+          return new Date(a.date) - new Date(b.date);
+        case 'amount-high':
+          return b.total_debit - a.total_debit;
+        case 'amount-low':
+          return a.total_debit - b.total_debit;
+        case 'narration':
+          return a.narration.localeCompare(b.narration);
+        default:
+          return 0;
+      }
+    });
+    
+    setFilteredTransactions(filtered);
   };
 
   const handleEditTransaction = (transaction) => {
