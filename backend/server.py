@@ -262,6 +262,7 @@ async def create_transaction(transaction_data: TransactionCreate, bookId: str = 
         entries=entries,
         total_debit=transaction_data.debit_amount,
         total_credit=transaction_data.credit_amount,
+        bookId=bookId,
         date=transaction_data.date or datetime.now(timezone.utc)
     )
     
