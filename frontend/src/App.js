@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './components/ui/alert-dialog';
 import { Badge } from './components/ui/badge';
-import { AlertCircle, Plus, DollarSign, TrendingUp, TrendingDown, Wallet, Edit2, Trash2, MoreVertical, Filter, ArrowUpDown, Download, FileText, Image as ImageIcon, Eye } from 'lucide-react';
+import { AlertCircle, Plus, IndianRupee, TrendingUp, TrendingDown, Wallet, Edit2, Trash2, MoreVertical, Filter, ArrowUpDown, Download, FileText, Image as ImageIcon, Eye } from 'lucide-react';
 import '@/App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
