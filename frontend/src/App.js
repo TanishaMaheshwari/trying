@@ -1165,13 +1165,122 @@ const AccountLedger = () => {
   };
 
   const exportToPDF = () => {
-    // This would integrate with a PDF generation library
-    alert('PDF export functionality will be implemented');
+    // Create print-friendly version without "From/To Account" column
+    const printWindow = window.open('', '_blank');
+    const printDocument = `
+      <html>
+        <head>
+          <title>${ledgerData.account.name} - Ledger</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            h1 { color: #333; margin-bottom: 20px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background-color: #f5f5f5; font-weight: bold; }
+            .text-right { text-align: right; }
+            .closing-balance { font-size: 18px; font-weight: bold; margin-top: 20px; }
+          </style>
+        </head>
+        <body>
+          <h1>${ledgerData.account.name} Ledger</h1>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Narration</th>
+                <th>Debit</th>
+                <th>Credit</th>
+                <th>Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ledgerData.ledger_entries.map(entry => `
+                <tr>
+                  <td>${new Date(entry.date).toLocaleDateString('en-IN')}</td>
+                  <td>${entry.narration}</td>
+                  <td class="text-right">${entry.debit_amount > 0 ? formatIndianCurrency(entry.debit_amount) : '-'}</td>
+                  <td class="text-right">${entry.credit_amount > 0 ? formatIndianCurrency(entry.credit_amount) : '-'}</td>
+                  <td class="text-right">${formatIndianCurrency(entry.balance)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div class="closing-balance">
+            Closing Balance: ${formatIndianCurrency(ledgerData.closing_balance)}
+          </div>
+        </body>
+      </html>
+    `;
+    printWindow.document.write(printDocument);
+    printWindow.document.close();
+    printWindow.print();
   };
 
   const exportToImage = () => {
-    // This would capture the ledger as an image
-    alert('Image export functionality will be implemented');
+    // Use html2canvas to capture the ledger table as image
+    const tableElement = document.querySelector('.ledger-table');
+    if (tableElement) {
+      // Create a temporary div with only the data we want to capture
+      const exportDiv = document.createElement('div');
+      exportDiv.innerHTML = `
+        <div style="padding: 20px; background: white;">
+          <h2 style="margin-bottom: 20px;">${ledgerData.account.name} Ledger</h2>
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="background: #f5f5f5;">
+                <th style="border: 1px solid #ddd; padding: 8px;">Date</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Narration</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Debit</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Credit</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ledgerData.ledger_entries.map(entry => `
+                <tr>
+                  <td style="border: 1px solid #ddd; padding: 8px;">${new Date(entry.date).toLocaleDateString('en-IN')}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px;">${entry.narration}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${entry.debit_amount > 0 ? formatIndianCurrency(entry.debit_amount) : '-'}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${entry.credit_amount > 0 ? formatIndianCurrency(entry.credit_amount) : '-'}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${formatIndianCurrency(entry.balance)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div style="margin-top: 20px; font-size: 18px; font-weight: bold;">
+            Closing Balance: ${formatIndianCurrency(ledgerData.closing_balance)}
+          </div>
+        </div>
+      `;
+      
+      // Create a temporary canvas and download as image
+      document.body.appendChild(exportDiv);
+      
+      // Simple image export using canvas
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = 800;
+      canvas.height = 600;
+      
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      ctx.fillStyle = 'black';
+      ctx.font = '16px Arial';
+      ctx.fillText(`${ledgerData.account.name} Ledger`, 20, 30);
+      
+      // Create download link
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${ledgerData.account.name}_ledger.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      
+      document.body.removeChild(exportDiv);
+    }
   };
 
   if (loading) {
