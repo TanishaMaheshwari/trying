@@ -711,6 +711,80 @@ async def clear_book_data(book_id: str, reset_with_sample: bool = False):
     
     return result
 
+# Recycle Bin Routes
+@api_router.get("/recycle-bin", response_model=List[RecycleBinItemResponse])
+async def get_recycle_bin(bookId: str = "1"):
+    # Get all non-expired recycle bin items
+    current_time = datetime.now(timezone.utc)
+    items = await db.recycle_bin.find({
+        "bookId": bookId,
+        "expires_at": {"$gt": current_time.isoformat()}
+    }).sort("deleted_at", -1).to_list(length=None)
+    
+    result = []
+    for item in items:
+        parsed_item = parse_from_mongo(item)
+        days_left = (parsed_item["expires_at"] - current_time).days
+        result.append(RecycleBinItemResponse(
+            id=item["id"],
+            original_id=item["original_id"],
+            item_type=item["item_type"],
+            name=item["name"],
+            deleted_at=parsed_item["deleted_at"],
+            expires_at=parsed_item["expires_at"],
+            days_left=max(0, days_left)
+        ))
+    
+    return result
+
+@api_router.post("/recycle-bin/{item_id}/restore")
+async def restore_from_recycle_bin(item_id: str):
+    # Get the recycle bin item
+    recycle_item = await db.recycle_bin.find_one({"id": item_id})
+    if not recycle_item:
+        raise HTTPException(status_code=404, detail="Recycle bin item not found")
+    
+    # Check if not expired
+    current_time = datetime.now(timezone.utc)
+    expires_at = datetime.fromisoformat(recycle_item["expires_at"].replace('Z', '+00:00'))
+    if expires_at <= current_time:
+        raise HTTPException(status_code=400, detail="Item has expired and cannot be restored")
+    
+    # Restore the item based on its type
+    if recycle_item["item_type"] == "account":
+        await db.accounts.insert_one(recycle_item["data"])
+    elif recycle_item["item_type"] == "transaction":
+        # Restore transaction and update account balances
+        transaction_data = recycle_item["data"]
+        await db.transactions.insert_one(transaction_data)
+        
+        # Re-apply transaction effects on accounts
+        for entry in transaction_data["entries"]:
+            account_id = entry["account_id"]
+            if entry["debit_amount"] > 0:
+                await db.accounts.update_one(
+                    {"id": account_id},
+                    {"$inc": {"current_balance": -entry["debit_amount"]}}
+                )
+            if entry["credit_amount"] > 0:
+                await db.accounts.update_one(
+                    {"id": account_id},
+                    {"$inc": {"current_balance": entry["credit_amount"]}}
+                )
+    
+    # Remove from recycle bin
+    await db.recycle_bin.delete_one({"id": item_id})
+    
+    return {"message": f"{recycle_item['item_type'].capitalize()} restored successfully"}
+
+@api_router.delete("/recycle-bin/{item_id}")
+async def permanently_delete_from_recycle_bin(item_id: str):
+    result = await db.recycle_bin.delete_one({"id": item_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Recycle bin item not found")
+    
+    return {"message": "Item permanently deleted"}
+
 # Include the router in the main app
 app.include_router(api_router)
 
