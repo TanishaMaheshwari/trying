@@ -966,6 +966,37 @@ def main():
     print("\n✅ UPDATE TRANSACTION BALANCE CALCULATION PASSED!")
     print("   Continuing with comprehensive API tests...")
     
+    # CRITICAL TEST: Separate Narration Functionality
+    print("\n🔥 RUNNING CRITICAL SEPARATE NARRATION TEST...")
+    separate_narration_success = tester.test_separate_narration_functionality()
+    
+    if not separate_narration_success:
+        print("\n❌ CRITICAL SEPARATE NARRATION TEST FAILED!")
+        print("   The main bug fix for separate narrations is not working.")
+        return 1
+    
+    print("\n✅ CRITICAL SEPARATE NARRATION TEST PASSED!")
+    
+    # Test transaction update with separate narrations
+    print("\n🔄 TESTING TRANSACTION UPDATE WITH SEPARATE NARRATIONS...")
+    update_narration_success = tester.test_transaction_update_with_separate_narrations()
+    
+    if not update_narration_success:
+        print("\n❌ TRANSACTION UPDATE WITH SEPARATE NARRATIONS FAILED!")
+        return 1
+    
+    print("\n✅ TRANSACTION UPDATE WITH SEPARATE NARRATIONS PASSED!")
+    
+    # Test clear book data functionality
+    print("\n🗑️ TESTING CLEAR BOOK DATA FUNCTIONALITY...")
+    clear_data_success = tester.test_clear_book_data_functionality()
+    
+    if not clear_data_success:
+        print("\n❌ CLEAR BOOK DATA FUNCTIONALITY FAILED!")
+        return 1
+    
+    print("\n✅ CLEAR BOOK DATA FUNCTIONALITY PASSED!")
+    
     # Test basic endpoints
     print("\n📋 Testing Basic Endpoints...")
     tester.test_root_endpoint()
