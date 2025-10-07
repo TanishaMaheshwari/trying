@@ -399,7 +399,7 @@ async def update_transaction(transaction_id: str, transaction_data: TransactionC
     # Apply new transaction's effect on accounts
     await db.accounts.update_one(
         {"id": transaction_data.debit_account_id},
-        {"$inc": {"current_balance": transaction_data.debit_amount}}
+        {"$inc": {"current_balance": -transaction_data.debit_amount}}
     )
     
     await db.accounts.update_one(
