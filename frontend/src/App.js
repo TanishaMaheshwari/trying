@@ -2037,10 +2037,25 @@ const SettingsPage = () => {
   ];
 
   useEffect(() => {
-    // Load settings from GlobalState
+    // Load settings from GlobalState and localStorage
+    const savedBookId = localStorage.getItem('activeBookId');
+    const savedBookName = localStorage.getItem('activeBook');
+    
+    if (savedBookId && savedBookName) {
+      GlobalState.activeBookId = savedBookId;
+      GlobalState.activeBook = savedBookName;
+      
+      // Update books to reflect active state
+      const updatedBooks = GlobalState.books.map(book => ({
+        ...book,
+        isActive: book.name === savedBookName
+      }));
+      GlobalState.books = updatedBooks;
+      setBooks(updatedBooks);
+    }
+    
     setSettings(GlobalState.settings);
     setTempSettings(GlobalState.settings);
-    setBooks(GlobalState.books);
   }, []);
 
   const saveAppearanceSettings = () => {
