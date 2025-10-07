@@ -518,32 +518,23 @@ async def get_summary(bookId: str = "1"):
 async def root():
     return {"message": "Bookkeeping API is running"}
 
-# Data migration route for fixing book isolation
-@api_router.post("/migrate-data")
-async def migrate_data():
-    # Move transactions with "BG Cash Account" to Book 2
-    bg_transactions = await db.transactions.find({
-        "entries.account_name": {"$regex": "BG", "$options": "i"}
-    }).to_list(length=None)
+# Delete book route
+@api_router.delete("/books/{book_id}")
+async def delete_book(book_id: str):
+    if book_id == "1":
+        raise HTTPException(status_code=400, detail="Cannot delete the default book")
     
-    for transaction in bg_transactions:
-        await db.transactions.update_one(
-            {"_id": transaction["_id"]},
-            {"$set": {"bookId": "2"}}
-        )
+    # Delete all accounts, transactions, and categories for this book
+    accounts_deleted = await db.accounts.delete_many({"bookId": book_id})
+    transactions_deleted = await db.transactions.delete_many({"bookId": book_id})
+    categories_deleted = await db.categories.delete_many({"bookId": book_id})
     
-    # Move accounts with "BG" in name to Book 2
-    bg_accounts = await db.accounts.find({
-        "name": {"$regex": "BG", "$options": "i"}
-    }).to_list(length=None)
-    
-    for account in bg_accounts:
-        await db.accounts.update_one(
-            {"_id": account["_id"]},
-            {"$set": {"bookId": "2"}}
-        )
-    
-    return {"message": f"Migrated {len(bg_transactions)} transactions and {len(bg_accounts)} accounts to Book 2"}
+    return {
+        "message": f"Book {book_id} deleted successfully",
+        "accounts_deleted": accounts_deleted.deleted_count,
+        "transactions_deleted": transactions_deleted.deleted_count,
+        "categories_deleted": categories_deleted.deleted_count
+    }
 
 # Include the router in the main app
 app.include_router(api_router)
