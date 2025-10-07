@@ -267,6 +267,167 @@ async def get_transaction(transaction_id: str):
         raise HTTPException(status_code=404, detail="Transaction not found")
     return Transaction(**parse_from_mongo(transaction))
 
+@api_router.put("/transactions/{transaction_id}", response_model=Transaction)
+async def update_transaction(transaction_id: str, transaction_data: TransactionCreate):
+    # Get the existing transaction
+    existing_transaction = await db.transactions.find_one({"id": transaction_id})
+    if not existing_transaction:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    
+    # Reverse the old transaction's effect on accounts
+    for entry in existing_transaction["entries"]:
+        account_id = entry["account_id"]
+        if entry["debit_amount"] > 0:
+            await db.accounts.update_one(
+                {"id": account_id},
+                {"$inc": {"current_balance": -entry["debit_amount"]}}
+            )
+        if entry["credit_amount"] > 0:
+            await db.accounts.update_one(
+                {"id": account_id},
+                {"$inc": {"current_balance": entry["credit_amount"]}}
+            )
+    
+    # Validate new accounts exist
+    debit_account = await db.accounts.find_one({"id": transaction_data.debit_account_id})
+    credit_account = await db.accounts.find_one({"id": transaction_data.credit_account_id})
+    
+    if not debit_account:
+        raise HTTPException(status_code=404, detail="Debit account not found")
+    if not credit_account:
+        raise HTTPException(status_code=404, detail="Credit account not found")
+    
+    # Validate amounts are equal
+    if transaction_data.debit_amount != transaction_data.credit_amount:
+        raise HTTPException(status_code=400, detail="Debit and credit amounts must be equal")
+    
+    # Create new transaction entries
+    entries = [
+        TransactionEntry(
+            account_id=transaction_data.debit_account_id,
+            account_name=debit_account["name"],
+            debit_amount=transaction_data.debit_amount,
+            credit_amount=0.0
+        ),
+        TransactionEntry(
+            account_id=transaction_data.credit_account_id,
+            account_name=credit_account["name"],
+            debit_amount=0.0,
+            credit_amount=transaction_data.credit_amount
+        )
+    ]
+    
+    # Update transaction
+    update_data = {
+        "narration": transaction_data.narration,
+        "entries": [entry.dict() for entry in entries],
+        "total_debit": transaction_data.debit_amount,
+        "total_credit": transaction_data.credit_amount,
+        "date": (transaction_data.date or datetime.now(timezone.utc)).isoformat()
+    }
+    
+    await db.transactions.update_one({"id": transaction_id}, {"$set": update_data})
+    
+    # Apply new transaction's effect on accounts
+    await db.accounts.update_one(
+        {"id": transaction_data.debit_account_id},
+        {"$inc": {"current_balance": transaction_data.debit_amount}}
+    )
+    
+    await db.accounts.update_one(
+        {"id": transaction_data.credit_account_id},
+        {"$inc": {"current_balance": -transaction_data.credit_amount}}
+    )
+    
+    # Return updated transaction
+    updated_transaction = await db.transactions.find_one({"id": transaction_id})
+    return Transaction(**parse_from_mongo(updated_transaction))
+
+@api_router.delete("/transactions/{transaction_id}")
+async def delete_transaction(transaction_id: str):
+    # Get the existing transaction
+    existing_transaction = await db.transactions.find_one({"id": transaction_id})
+    if not existing_transaction:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    
+    # Reverse the transaction's effect on accounts
+    for entry in existing_transaction["entries"]:
+        account_id = entry["account_id"]
+        if entry["debit_amount"] > 0:
+            await db.accounts.update_one(
+                {"id": account_id},
+                {"$inc": {"current_balance": -entry["debit_amount"]}}
+            )
+        if entry["credit_amount"] > 0:
+            await db.accounts.update_one(
+                {"id": account_id},
+                {"$inc": {"current_balance": entry["credit_amount"]}}
+            )
+    
+    # Delete the transaction
+    await db.transactions.delete_one({"id": transaction_id})
+    return {"message": "Transaction deleted successfully"}
+
+# Account Ledger Route
+@api_router.get("/accounts/{account_id}/ledger")
+async def get_account_ledger(account_id: str):
+    account = await db.accounts.find_one({"id": account_id})
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    
+    # Get all transactions involving this account
+    transactions = await db.transactions.find({
+        "entries.account_id": account_id
+    }).sort("date", 1).to_list(length=None)
+    
+    ledger_entries = []
+    running_balance = account.get("opening_balance", 0)
+    
+    # Add opening balance entry if it exists
+    if account.get("opening_balance", 0) != 0:
+        ledger_entries.append({
+            "date": account.get("created_at", ""),
+            "narration": "Opening Balance",
+            "other_account": "",
+            "debit_amount": account["opening_balance"] if account.get("opening_balance_type") == "Dr" else 0,
+            "credit_amount": account["opening_balance"] if account.get("opening_balance_type") == "Cr" else 0,
+            "balance": running_balance
+        })
+    
+    for transaction in transactions:
+        transaction_entry = None
+        other_account_name = ""
+        
+        # Find the entry for this account and the other account
+        for entry in transaction["entries"]:
+            if entry["account_id"] == account_id:
+                transaction_entry = entry
+            else:
+                other_account_name = entry["account_name"]
+        
+        if transaction_entry:
+            # Update running balance
+            if transaction_entry["debit_amount"] > 0:
+                running_balance += transaction_entry["debit_amount"]
+            if transaction_entry["credit_amount"] > 0:
+                running_balance -= transaction_entry["credit_amount"]
+            
+            ledger_entries.append({
+                "transaction_id": transaction["id"],
+                "date": transaction["date"],
+                "narration": transaction["narration"],
+                "other_account": other_account_name,
+                "debit_amount": transaction_entry["debit_amount"],
+                "credit_amount": transaction_entry["credit_amount"],
+                "balance": running_balance
+            })
+    
+    return {
+        "account": parse_from_mongo(account),
+        "ledger_entries": ledger_entries,
+        "closing_balance": running_balance
+    }
+
 # Summary Routes
 @api_router.get("/summary", response_model=Summary)
 async def get_summary():
