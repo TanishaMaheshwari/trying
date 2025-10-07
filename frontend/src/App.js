@@ -2803,15 +2803,15 @@ const TransactionsPage = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex justify-between items-center">
-        <h1 className="text-4xl font-bold text-slate-900">All Transactions</h1>
-        <div className="flex gap-2">
-          <Button onClick={() => navigate('/add-transaction')}>
+    <div className="space-y-4 sm:space-y-8">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">All Transactions</h1>
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Button onClick={() => navigate('/add-transaction')} className="w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" />
             Add Transaction
           </Button>
-          <Button variant="outline" onClick={() => navigate('/')}>
+          <Button variant="outline" onClick={() => navigate('/')} className="w-full sm:w-auto">
             ← Back to Dashboard
           </Button>
         </div>
