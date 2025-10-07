@@ -1036,6 +1036,394 @@ const AccountLedger = () => {
   );
 };
 
+// Categories Management Component
+const CategoriesPage = () => {
+  const [categories, setCategories] = useState([]);
+  const [accounts, setAccounts] = useState([]);
+  const [categoryStats, setCategoryStats] = useState([]);
+  const [showAddCategory, setShowAddCategory] = useState(false);
+  const [showEditCategory, setShowEditCategory] = useState(false);
+  const [editingCategory, setEditingCategory] = useState(null);
+  const [newCategory, setNewCategory] = useState({ name: '' });
+  const [editFormData, setEditFormData] = useState({ name: '' });
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchCategories();
+    fetchAccounts();
+  }, []);
+
+  useEffect(() => {
+    calculateCategoryStats();
+  }, [categories, accounts]);
+
+  const fetchCategories = async () => {
+    try {
+      const response = await axios.get(`${API}/categories`);
+      setCategories(response.data);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  };
+
+  const fetchAccounts = async () => {
+    try {
+      const response = await axios.get(`${API}/accounts`);
+      setAccounts(response.data);
+    } catch (error) {
+      console.error('Error fetching accounts:', error);
+    }
+  };
+
+  const calculateCategoryStats = () => {
+    const stats = categories.map(category => {
+      const categoryAccounts = accounts.filter(acc => acc.category === category.name);
+      const totalBalance = categoryAccounts.reduce((sum, acc) => sum + acc.current_balance, 0);
+      const accountCount = categoryAccounts.length;
+      
+      return {
+        ...category,
+        accounts: categoryAccounts,
+        totalBalance,
+        accountCount
+      };
+    });
+    setCategoryStats(stats);
+  };
+
+  const createCategory = async () => {
+    try {
+      await axios.post(`${API}/categories`, newCategory);
+      setNewCategory({ name: '' });
+      setShowAddCategory(false);
+      fetchCategories();
+    } catch (error) {
+      console.error('Error creating category:', error);
+    }
+  };
+
+  const handleEditCategory = (category) => {
+    setEditingCategory(category);
+    setEditFormData({ name: category.name });
+    setShowEditCategory(true);
+  };
+
+  const updateCategory = async () => {
+    try {
+      await axios.put(`${API}/categories/${editingCategory.id}`, editFormData);
+      setShowEditCategory(false);
+      setEditingCategory(null);
+      setEditFormData({ name: '' });
+      fetchCategories();
+    } catch (error) {
+      console.error('Error updating category:', error);
+    }
+  };
+
+  const deleteCategory = async (categoryId) => {
+    if (window.confirm('Are you sure you want to delete this category?')) {
+      try {
+        await axios.delete(`${API}/categories/${categoryId}`);
+        fetchCategories();
+      } catch (error) {
+        console.error('Error deleting category:', error);
+        if (error.response?.data?.detail?.includes('existing accounts')) {
+          alert('Cannot delete category with existing accounts');
+        }
+      }
+    }
+  };
+
+  const getCategoryColor = (category) => {
+    const colors = {
+      Capital: 'bg-purple-100 text-purple-800 border-purple-200',
+      Party: 'bg-blue-100 text-blue-800 border-blue-200',
+      Cash: 'bg-green-100 text-green-800 border-green-200',
+      Other: 'bg-gray-100 text-gray-800 border-gray-200'
+    };
+    return colors[category] || 'bg-orange-100 text-orange-800 border-orange-200';
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex justify-between items-center">
+        <h1 className="text-4xl font-bold text-slate-900">Categories</h1>
+        <div className="flex gap-2">
+          <Button onClick={() => setShowAddCategory(true)} data-testid="add-category-btn">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Category
+          </Button>
+          <Button variant="outline" onClick={() => navigate('/')}>
+            ← Back to Dashboard
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {categoryStats.map((category) => (
+          <Card key={category.id} className={`${getCategoryColor(category.name)} border-2`}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <div>
+                <CardTitle className="text-xl">{category.name}</CardTitle>
+                <p className="text-sm opacity-70">
+                  {category.accountCount} accounts • Total: {formatIndianCurrency(category.totalBalance)}
+                </p>
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 p-0">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => handleEditCategory(category)}>
+                    <Edit2 className="mr-2 h-4 w-4" />
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    onClick={() => deleteCategory(category.id)}
+                    className="text-red-600"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </CardHeader>
+            <CardContent>
+              {category.accounts.length === 0 ? (
+                <p className="text-sm opacity-60">No accounts in this category</p>
+              ) : (
+                <div className="space-y-2">
+                  {category.accounts.map((account) => (
+                    <div 
+                      key={account.id} 
+                      className="flex justify-between items-center p-2 bg-white/50 rounded cursor-pointer hover:bg-white/70"
+                      onClick={() => navigate(`/ledger/${account.id}`)}
+                    >
+                      <span className="font-medium">{account.name}</span>
+                      <span className={`font-bold ${account.current_balance >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                        {formatIndianCurrency(account.current_balance)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Add Category Dialog */}
+      <Dialog open={showAddCategory} onOpenChange={setShowAddCategory}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add New Category</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="category-name">Category Name</Label>
+              <Input
+                id="category-name"
+                placeholder="Enter category name"
+                value={newCategory.name}
+                onChange={(e) => setNewCategory({ name: e.target.value })}
+              />
+            </div>
+            <Button onClick={createCategory} className="w-full">
+              Create Category
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Category Dialog */}
+      <Dialog open={showEditCategory} onOpenChange={setShowEditCategory}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Category</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="edit-category-name">Category Name</Label>
+              <Input
+                id="edit-category-name"
+                placeholder="Enter category name"
+                value={editFormData.name}
+                onChange={(e) => setEditFormData({ name: e.target.value })}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={updateCategory} className="flex-1">
+                Save Changes
+              </Button>
+              <Button variant="outline" onClick={() => setShowEditCategory(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Settings Component
+const SettingsPage = () => {
+  const [settings, setSettings] = useState({
+    theme: 'light',
+    drLabel: 'Debit',
+    crLabel: 'Credit',
+    language: 'english'
+  });
+  const [books, setBooks] = useState([
+    { id: '1', name: 'NS Cashbook', isActive: true }
+  ]);
+  const navigate = useNavigate();
+
+  const drCrOptions = [
+    { value: 'debit-credit', dr: 'Debit', cr: 'Credit' },
+    { value: 'to-from', dr: 'To', cr: 'From' },
+    { value: 'aap-ko', dr: 'Aap ko dene', cr: 'Aap ko milege' },
+    { value: 'jama-nama', dr: 'Jama', cr: 'Nama' }
+  ];
+
+  const languageOptions = [
+    { value: 'english', label: 'English' },
+    { value: 'hindi', label: 'हिंदी' },
+    { value: 'hinglish', label: 'Hinglish' }
+  ];
+
+  return (
+    <div className="space-y-8">
+      <div className="flex justify-between items-center">
+        <h1 className="text-4xl font-bold text-slate-900">Settings</h1>
+        <Button variant="outline" onClick={() => navigate('/')}>
+          ← Back to Dashboard
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Theme Settings */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Appearance</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label>Theme</Label>
+              <Select value={settings.theme} onValueChange={(value) => setSettings(prev => ({ ...prev, theme: value }))}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="light">Light</SelectItem>
+                  <SelectItem value="dark">Dark</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label>Language</Label>
+              <Select value={settings.language} onValueChange={(value) => setSettings(prev => ({ ...prev, language: value }))}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {languageOptions.map(option => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Transaction Labels */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Transaction Labels</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label>Debit/Credit Labels</Label>
+              <Select value="debit-credit" onValueChange={() => {}}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {drCrOptions.map(option => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.dr} / {option.cr}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Book Management */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Book Management</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              {books.map(book => (
+                <div key={book.id} className="flex justify-between items-center p-2 border rounded">
+                  <span className={`font-medium ${book.isActive ? 'text-emerald-600' : ''}`}>
+                    {book.name} {book.isActive && '(Active)'}
+                  </span>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem>
+                        <Edit2 className="mr-2 h-4 w-4" />
+                        Rename
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="text-red-600">
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              ))}
+            </div>
+            <Button variant="outline" className="w-full">
+              <Plus className="w-4 h-4 mr-2" />
+              Add New Book
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Recycle Bin */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Recycle Bin</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-slate-600 mb-4">
+              Deleted items are kept for 30 days before permanent deletion.
+            </p>
+            <Button variant="outline">
+              <Trash2 className="w-4 h-4 mr-2" />
+              View Recycle Bin
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
 // Transactions List Component
 const TransactionsPage = () => {
   const [transactions, setTransactions] = useState([]);
