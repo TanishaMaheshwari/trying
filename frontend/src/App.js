@@ -2561,6 +2561,16 @@ const TransactionsPage = () => {
     }
   };
 
+  const updateConfirmationLevel = async (transactionId, level) => {
+    try {
+      await axios.patch(`${API}/transactions/${transactionId}/confirmation?confirmation_level=${level}`);
+      fetchTransactions(); // Refresh to show updated colors
+    } catch (error) {
+      console.error('Error updating confirmation level:', error);
+      alert('Error updating confirmation level');
+    }
+  };
+
   const handleInputChange = (field, value) => {
     setEditFormData(prev => {
       const updated = { ...prev, [field]: value };
