@@ -237,18 +237,41 @@ const Dashboard = () => {
           ) : (
             <div className="space-y-4">
               {recentTransactions.map((transaction) => (
-                <div key={transaction.id} className="flex justify-between items-center p-4 border rounded-lg" data-testid={`transaction-${transaction.id}`}>
-                  <div>
+                <div key={transaction.id} className="flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow" data-testid={`transaction-${transaction.id}`}>
+                  <div className="flex-1">
                     <p className="font-medium">{transaction.narration}</p>
                     <p className="text-sm text-slate-500">
                       {new Date(transaction.date).toLocaleDateString('en-IN')}
                     </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold">{formatIndianCurrency(transaction.total_debit)}</p>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-slate-600">
                       {transaction.entries.map(e => e.account_name).join(' → ')}
                     </p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <p className="font-bold">{formatIndianCurrency(transaction.total_debit)}</p>
+                    </div>
+                    
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleEditTransaction(transaction)}>
+                          <Edit2 className="mr-2 h-4 w-4" />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => setDeleteConfirmTransaction(transaction)}
+                          className="text-red-600"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               ))}
@@ -256,6 +279,122 @@ const Dashboard = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Edit Transaction Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Transaction</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="edit-narration">Narration</Label>
+              <Textarea
+                id="edit-narration"
+                value={editFormData.narration}
+                onChange={(e) => handleInputChange('narration', e.target.value)}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Debit Side */}
+              <div className="space-y-4 p-4 border border-blue-200 rounded-lg bg-blue-50">
+                <h3 className="font-semibold text-blue-800">Debit</h3>
+                
+                <div>
+                  <Label>Account</Label>
+                  <Select value={editFormData.debit_account_id} onValueChange={(value) => handleInputChange('debit_account_id', value)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((account) => (
+                        <SelectItem key={account.id} value={account.id}>
+                          {account.name} ({account.category})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label>Amount</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={editFormData.debit_amount}
+                    onChange={(e) => handleInputChange('debit_amount', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Credit Side */}
+              <div className="space-y-4 p-4 border border-red-200 rounded-lg bg-red-50">
+                <h3 className="font-semibold text-red-800">Credit</h3>
+                
+                <div>
+                  <Label>Account</Label>
+                  <Select value={editFormData.credit_account_id} onValueChange={(value) => handleInputChange('credit_account_id', value)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((account) => (
+                        <SelectItem key={account.id} value={account.id}>
+                          {account.name} ({account.category})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label>Amount</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={editFormData.credit_amount}
+                    onChange={(e) => handleInputChange('credit_amount', e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <Button onClick={handleUpdateTransaction} className="flex-1">
+                Save Changes
+              </Button>
+              <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Transaction Confirmation */}
+      <AlertDialog open={!!deleteConfirmTransaction} onOpenChange={() => setDeleteConfirmTransaction(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Transaction</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this transaction? This will reverse its effects on account balances and cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => handleDeleteTransaction(deleteConfirmTransaction.id)}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Delete Transaction
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+};
     </div>
   );
 };
