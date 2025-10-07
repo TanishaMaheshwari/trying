@@ -2196,13 +2196,65 @@ const TransactionsPage = () => {
         </div>
       </div>
 
+      {/* Search and Filters */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex flex-wrap gap-4">
+            <div className="flex-1 min-w-64">
+              <Input
+                placeholder="Search transactions by narration or account..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <Filter className="w-4 h-4" />
+              <Label>Filter:</Label>
+              <Select value={filterBy} onValueChange={setFilterBy}>
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Transactions</SelectItem>
+                  <SelectItem value="today">Today</SelectItem>
+                  <SelectItem value="this-month">This Month</SelectItem>
+                  <SelectItem value="high-amount">High Amount (₹10K+)</SelectItem>
+                  <SelectItem value="low-amount">Low Amount (&lt;₹10K)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <ArrowUpDown className="w-4 h-4" />
+              <Label>Sort by:</Label>
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="recent">Most Recent</SelectItem>
+                  <SelectItem value="oldest">Oldest First</SelectItem>
+                  <SelectItem value="amount-high">Highest Amount</SelectItem>
+                  <SelectItem value="amount-low">Lowest Amount</SelectItem>
+                  <SelectItem value="narration">Narration A-Z</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
-          <CardTitle>Transaction History ({transactions.length})</CardTitle>
+          <CardTitle>Transaction History ({filteredTransactions.length} of {transactions.length})</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {transactions.map((transaction) => (
+            {filteredTransactions.length === 0 ? (
+              <p className="text-slate-500">No transactions found</p>
+            ) : (
+              filteredTransactions.map((transaction) => (
               <div key={transaction.id} className="flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow">
                 <div className="flex-1">
                   <p className="font-medium">{transaction.narration}</p>
