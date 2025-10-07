@@ -2128,6 +2128,41 @@ const SettingsPage = () => {
   const [recycleBinItems, setRecycleBinItems] = useState([]);
   const navigate = useNavigate();
 
+  const fetchRecycleBinItems = async () => {
+    try {
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
+      const response = await axios.get(`${API}/recycle-bin?bookId=${bookId}`);
+      setRecycleBinItems(response.data);
+    } catch (error) {
+      console.error('Error fetching recycle bin items:', error);
+    }
+  };
+
+  const restoreFromRecycleBin = async (itemId) => {
+    try {
+      await axios.post(`${API}/recycle-bin/${itemId}/restore`);
+      alert('Item restored successfully!');
+      fetchRecycleBinItems(); // Refresh the list
+      setShowRecycleBin(false);
+    } catch (error) {
+      console.error('Error restoring item:', error);
+      alert('Failed to restore item. It may have expired.');
+    }
+  };
+
+  const permanentlyDeleteFromRecycleBin = async (itemId) => {
+    if (window.confirm('Are you sure you want to permanently delete this item? This action cannot be undone.')) {
+      try {
+        await axios.delete(`${API}/recycle-bin/${itemId}`);
+        alert('Item permanently deleted!');
+        fetchRecycleBinItems(); // Refresh the list
+      } catch (error) {
+        console.error('Error deleting item:', error);
+        alert('Failed to delete item.');
+      }
+    }
+  };
+
   const drCrOptions = [
     { value: 'debit-credit', dr: 'Debit', cr: 'Credit' },
     { value: 'to-from', dr: 'From', cr: 'To' }
