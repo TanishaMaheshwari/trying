@@ -465,6 +465,16 @@ async def delete_transaction(transaction_id: str):
     if not existing_transaction:
         raise HTTPException(status_code=404, detail="Transaction not found")
     
+    # Store in recycle bin before deleting
+    recycle_item = RecycleBinItem(
+        original_id=transaction_id,
+        item_type="transaction",
+        name=existing_transaction.get("narration", "Transaction"),
+        data=existing_transaction,
+        bookId=existing_transaction.get("bookId", "1")
+    )
+    await db.recycle_bin.insert_one(prepare_for_mongo(recycle_item.dict()))
+    
     # Reverse the transaction's effect on accounts
     for entry in existing_transaction["entries"]:
         account_id = entry["account_id"]
@@ -481,7 +491,7 @@ async def delete_transaction(transaction_id: str):
     
     # Delete the transaction
     await db.transactions.delete_one({"id": transaction_id})
-    return {"message": "Transaction deleted successfully"}
+    return {"message": "Transaction moved to recycle bin"}
 
 # Account Ledger Route
 @api_router.get("/accounts/{account_id}/ledger")
