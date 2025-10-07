@@ -947,7 +947,17 @@ const AddTransaction = () => {
                 type="checkbox"
                 id="split-entry"
                 checked={formData.use_split_entry}
-                onChange={(e) => setFormData(prev => ({ ...prev, use_split_entry: e.target.checked }))}
+                onChange={(e) => {
+                  const useSplit = e.target.checked;
+                  setFormData(prev => ({
+                    ...prev,
+                    use_split_entry: useSplit,
+                    split_entries: useSplit ? [
+                      { type: 'debit', account_id: '', amount: '', id: Date.now() },
+                      { type: 'credit', account_id: '', amount: '', id: Date.now() + 1 }
+                    ] : []
+                  }));
+                }}
               />
               <Label htmlFor="split-entry">Enable Split Entry</Label>
             </div>
