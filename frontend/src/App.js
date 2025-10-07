@@ -2468,7 +2468,10 @@ const SettingsPage = () => {
             <p className="text-sm text-slate-600 mb-4">
               Deleted items are kept for 30 days before permanent deletion.
             </p>
-            <Button variant="outline" onClick={() => setShowRecycleBin(true)}>
+            <Button variant="outline" onClick={() => {
+              setShowRecycleBin(true);
+              fetchRecycleBinItems();
+            }}>
               <Trash2 className="w-4 h-4 mr-2" />
               View Recycle Bin ({recycleBinItems.length} items)
             </Button>
