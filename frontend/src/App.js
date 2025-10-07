@@ -839,7 +839,12 @@ const AccountsPage = () => {
   const [editingAccount, setEditingAccount] = useState(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddAccount, setShowAddAccount] = useState(false);
-  const [editFormData, setEditFormData] = useState({ name: '', category: '' });
+  const [editFormData, setEditFormData] = useState({ 
+    name: '', 
+    category: '',
+    opening_balance: '',
+    opening_balance_type: 'Dr'
+  });
   const [newAccount, setNewAccount] = useState({ 
     name: '', 
     category: '', 
