@@ -1095,12 +1095,16 @@ class BookkeepingAPITester:
         for i, entry in enumerate(ledger_entries):
             if 'transaction_id' in entry:  # Skip opening balance entry
                 debit_amount = entry.get('debit_amount', 0)
+                credit_amount = entry.get('credit_amount', 0)
                 entry_balance = entry.get('balance', 0)
                 
-                if debit_amount > 0:  # This is a debit entry (money going OUT)
-                    expected_running -= debit_amount
+                # For Cash account (FROM account), entries have credit_amount > 0 (money going OUT)
+                if credit_amount > 0:
+                    expected_running -= credit_amount
+                elif debit_amount > 0:  # This would be for money coming IN
+                    expected_running += debit_amount
                     
-                print(f"   Entry {i}: Debit ₹{debit_amount}, Balance ₹{entry_balance} (expected ₹{expected_running})")
+                print(f"   Entry {i}: Debit ₹{debit_amount}, Credit ₹{credit_amount}, Balance ₹{entry_balance} (expected ₹{expected_running})")
                 
                 if abs(entry_balance - expected_running) > 0.01:
                     print(f"   ❌ Running balance incorrect at entry {i}")
