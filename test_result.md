@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Complete Bookkeeping Application - Production Ready System"
+user_problem_statement: "Complete Bookkeeping Application - Production Ready System with New Enhancement Requirements: 1) Fix separate narration bug - FROM account narration should show in FROM account ledger, TO account narration should show in TO account ledger. 2) Replace all dollar signs with Indian Rupee signs. 3) Add delete all data functionality for books with sample data reset option. 4) Enhance dashboard with better layout and analytics. 5) Fix buttons/options not working properly."
 
 backend:
   - task: "Multi-book data isolation system"
