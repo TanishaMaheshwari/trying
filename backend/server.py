@@ -494,9 +494,9 @@ async def get_summary(bookId: str = "1"):
     total_credit = sum(t.get("total_credit", 0) for t in transactions)
     net_difference = total_debit - total_credit
     
-    # Get cash accounts balance for this book
+    # Get cash accounts balance for this book (sum of ALL cash category accounts)
     cash_accounts = await db.accounts.find({"category": "Cash", "bookId": bookId}).to_list(length=None)
-    cash_balance = sum(account.get("current_balance", 0) for account in cash_accounts)
+    cash_balance = sum(float(account.get("current_balance", 0)) for account in cash_accounts)
     
     # Get counts for this book
     total_accounts = await db.accounts.count_documents({"bookId": bookId})
