@@ -935,6 +935,244 @@ class BookkeepingAPITester:
         
         return True
 
+    def test_user_reported_ledger_balance_bug(self):
+        """CRITICAL TEST: Verify the exact user-reported ledger balance calculation bug is fixed"""
+        print("\n🔥 CRITICAL USER-REPORTED LEDGER BALANCE BUG TEST")
+        print("=" * 80)
+        print("Testing exact scenario: Cash account with 500,000 opening balance")
+        print("Making 3 transactions FROM Cash TO other accounts: 5,000 + 7,000 + 3,700 = 15,700")
+        print("Expected: Cash balance should DECREASE to 484,300")
+        
+        # Step 1: Create Cash account with opening balance of 500,000
+        print("\n📝 Step 1: Creating Cash account with ₹500,000 opening balance...")
+        success, cash_response = self.run_test(
+            "Create Cash Account (₹500,000)",
+            "POST",
+            "accounts",
+            200,
+            data={
+                "name": "Cash Account", 
+                "category": "Cash",
+                "opening_balance": 500000.0,
+                "opening_balance_type": "Dr"
+            }
+        )
+        
+        if not success or 'id' not in cash_response:
+            print("❌ CRITICAL FAILURE: Could not create Cash account")
+            return False
+            
+        cash_account_id = cash_response['id']
+        initial_cash_balance = cash_response.get('current_balance', 0)
+        print(f"✅ Cash account created with balance: ₹{initial_cash_balance}")
+        
+        # Step 2: Create Party accounts for transactions
+        print("\n📝 Step 2: Creating Party accounts...")
+        success, party1_response = self.run_test(
+            "Create Party Account 1",
+            "POST",
+            "accounts",
+            200,
+            data={"name": "Supplier A", "category": "Party", "opening_balance": 0.0, "opening_balance_type": "Dr"}
+        )
+        
+        success2, party2_response = self.run_test(
+            "Create Party Account 2",
+            "POST",
+            "accounts",
+            200,
+            data={"name": "Supplier B", "category": "Party", "opening_balance": 0.0, "opening_balance_type": "Dr"}
+        )
+        
+        success3, party3_response = self.run_test(
+            "Create Party Account 3",
+            "POST",
+            "accounts",
+            200,
+            data={"name": "Supplier C", "category": "Party", "opening_balance": 0.0, "opening_balance_type": "Dr"}
+        )
+        
+        if not (success and success2 and success3):
+            print("❌ CRITICAL FAILURE: Could not create Party accounts")
+            return False
+            
+        party1_id = party1_response['id']
+        party2_id = party2_response['id']
+        party3_id = party3_response['id']
+        print("✅ Party accounts created successfully")
+        
+        # Step 3: Create 3 transactions FROM Cash TO Party accounts
+        print("\n📝 Step 3: Creating 3 transactions FROM Cash TO Party accounts...")
+        
+        # Transaction 1: Cash → Supplier A (₹5,000)
+        success, trans1_response = self.run_test(
+            "Transaction 1: Cash → Supplier A (₹5,000)",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "Payment to Supplier A",
+                "debit_account_id": cash_account_id,
+                "debit_amount": 5000.0,
+                "credit_account_id": party1_id,
+                "credit_amount": 5000.0
+            }
+        )
+        
+        # Transaction 2: Cash → Supplier B (₹7,000)
+        success2, trans2_response = self.run_test(
+            "Transaction 2: Cash → Supplier B (₹7,000)",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "Payment to Supplier B",
+                "debit_account_id": cash_account_id,
+                "debit_amount": 7000.0,
+                "credit_account_id": party2_id,
+                "credit_amount": 7000.0
+            }
+        )
+        
+        # Transaction 3: Cash → Supplier C (₹3,700)
+        success3, trans3_response = self.run_test(
+            "Transaction 3: Cash → Supplier C (₹3,700)",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "Payment to Supplier C",
+                "debit_account_id": cash_account_id,
+                "debit_amount": 3700.0,
+                "credit_account_id": party3_id,
+                "credit_amount": 3700.0
+            }
+        )
+        
+        if not (success and success2 and success3):
+            print("❌ CRITICAL FAILURE: Could not create all transactions")
+            return False
+            
+        print("✅ All 3 transactions created successfully")
+        total_outgoing = 5000.0 + 7000.0 + 3700.0
+        print(f"   Total amount going OUT of Cash: ₹{total_outgoing}")
+        
+        # Step 4: Check Cash account ledger for DECREASING balance
+        print("\n📝 Step 4: Verifying Cash account ledger shows DECREASING balance...")
+        success, cash_ledger = self.run_test(
+            "Get Cash Account Ledger",
+            "GET",
+            f"accounts/{cash_account_id}/ledger",
+            200
+        )
+        
+        if not success:
+            print("❌ CRITICAL FAILURE: Could not retrieve Cash account ledger")
+            return False
+            
+        ledger_entries = cash_ledger.get('ledger_entries', [])
+        closing_balance = cash_ledger.get('closing_balance', 0)
+        
+        print(f"   Cash account closing balance: ₹{closing_balance}")
+        expected_balance = 500000.0 - total_outgoing  # Should be 484,300
+        print(f"   Expected balance: ₹{expected_balance}")
+        
+        # Verify the balance calculation
+        balance_correct = abs(closing_balance - expected_balance) < 0.01
+        
+        if balance_correct:
+            print("✅ Cash account balance CORRECTLY DECREASES")
+            print(f"   ✅ Balance went from ₹500,000 to ₹{closing_balance}")
+        else:
+            print("❌ Cash account balance calculation INCORRECT")
+            print(f"   ❌ Expected: ₹{expected_balance}, Got: ₹{closing_balance}")
+            
+        # Step 5: Verify running balance in ledger entries
+        print("\n📝 Step 5: Verifying running balance in ledger entries...")
+        running_balance_correct = True
+        expected_running = 500000.0
+        
+        for i, entry in enumerate(ledger_entries):
+            if 'transaction_id' in entry:  # Skip opening balance entry
+                debit_amount = entry.get('debit_amount', 0)
+                entry_balance = entry.get('balance', 0)
+                
+                if debit_amount > 0:  # This is a debit entry (money going OUT)
+                    expected_running -= debit_amount
+                    
+                print(f"   Entry {i}: Debit ₹{debit_amount}, Balance ₹{entry_balance} (expected ₹{expected_running})")
+                
+                if abs(entry_balance - expected_running) > 0.01:
+                    print(f"   ❌ Running balance incorrect at entry {i}")
+                    running_balance_correct = False
+                    
+        if running_balance_correct:
+            print("✅ Running balance calculations in ledger entries are CORRECT")
+        else:
+            print("❌ Running balance calculations in ledger entries are INCORRECT")
+        
+        # Step 6: Verify Party accounts show INCREASING balances
+        print("\n📝 Step 6: Verifying Party accounts show INCREASING balances...")
+        party_balances_correct = True
+        
+        # Check Supplier A (should have +₹5,000)
+        success, party1_ledger = self.run_test("Get Supplier A Ledger", "GET", f"accounts/{party1_id}/ledger", 200)
+        if success:
+            party1_balance = party1_ledger.get('closing_balance', 0)
+            print(f"   Supplier A balance: ₹{party1_balance} (expected: ₹5,000)")
+            if abs(party1_balance - 5000.0) > 0.01:
+                party_balances_correct = False
+        
+        # Check Supplier B (should have +₹7,000)
+        success, party2_ledger = self.run_test("Get Supplier B Ledger", "GET", f"accounts/{party2_id}/ledger", 200)
+        if success:
+            party2_balance = party2_ledger.get('closing_balance', 0)
+            print(f"   Supplier B balance: ₹{party2_balance} (expected: ₹7,000)")
+            if abs(party2_balance - 7000.0) > 0.01:
+                party_balances_correct = False
+        
+        # Check Supplier C (should have +₹3,700)
+        success, party3_ledger = self.run_test("Get Supplier C Ledger", "GET", f"accounts/{party3_id}/ledger", 200)
+        if success:
+            party3_balance = party3_ledger.get('closing_balance', 0)
+            print(f"   Supplier C balance: ₹{party3_balance} (expected: ₹3,700)")
+            if abs(party3_balance - 3700.0) > 0.01:
+                party_balances_correct = False
+        
+        if party_balances_correct:
+            print("✅ Party account balances CORRECTLY INCREASE")
+        else:
+            print("❌ Party account balances are INCORRECT")
+        
+        # Store account IDs for cleanup
+        self.created_accounts.extend([cash_account_id, party1_id, party2_id, party3_id])
+        
+        # Final assessment
+        print("\n" + "=" * 80)
+        print("🔍 USER-REPORTED LEDGER BALANCE BUG TEST RESULTS:")
+        print("=" * 80)
+        
+        overall_success = balance_correct and running_balance_correct and party_balances_correct
+        
+        if overall_success:
+            print("🎉 USER-REPORTED LEDGER BALANCE BUG COMPLETELY FIXED!")
+            print("✅ Cash account balance correctly DECREASES when money goes OUT")
+            print("✅ Running balance calculations in ledger are correct")
+            print("✅ Party account balances correctly INCREASE when money comes IN")
+            print("✅ The fix applied to lines 504 and 506 is working correctly")
+            print("✅ System ready for production use")
+        else:
+            print("❌ USER-REPORTED LEDGER BALANCE BUG STILL EXISTS!")
+            if not balance_correct:
+                print("❌ Cash account balance calculation incorrect")
+            if not running_balance_correct:
+                print("❌ Running balance calculations in ledger incorrect")
+            if not party_balances_correct:
+                print("❌ Party account balance calculations incorrect")
+            print("❌ System NOT ready for production use")
+        
+        return overall_success
+
 def main():
     print("🚀 Starting Bookkeeping API Tests...")
     print("=" * 50)
