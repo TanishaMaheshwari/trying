@@ -170,6 +170,43 @@ class BookkeepingAPITester:
             }
         )
 
+    def test_delete_account_with_transactions(self, account_id):
+        """Test deleting account with existing transactions (should fail)"""
+        return self.run_test(
+            "Delete Account with Transactions (Should Fail)",
+            "DELETE",
+            f"accounts/{account_id}",
+            400  # Should fail with 400
+        )
+
+    def test_delete_account_without_transactions(self, account_id):
+        """Test deleting account without transactions (should succeed)"""
+        return self.run_test(
+            "Delete Account without Transactions",
+            "DELETE",
+            f"accounts/{account_id}",
+            200
+        )
+
+    def test_delete_nonexistent_account(self):
+        """Test deleting non-existent account (should fail)"""
+        return self.run_test(
+            "Delete Non-existent Account (Should Fail)",
+            "DELETE",
+            "accounts/invalid-account-id",
+            404  # Should fail with 404
+        )
+
+    def test_update_nonexistent_account(self):
+        """Test updating non-existent account (should fail)"""
+        return self.run_test(
+            "Update Non-existent Account (Should Fail)",
+            "PUT",
+            "accounts/invalid-account-id",
+            404,  # Should fail with 404
+            data={"name": "Updated Name", "category": "Cash"}
+        )
+
 def main():
     print("🚀 Starting Bookkeeping API Tests...")
     print("=" * 50)
