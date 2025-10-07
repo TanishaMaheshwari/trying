@@ -2817,11 +2817,11 @@ const TransactionsPage = () => {
         </div>
       </div>
 
-      {/* Search and Filters */}
+      {/* Search and Filters - Mobile Optimized */}
       <Card>
         <CardContent className="pt-6">
-          <div className="flex flex-wrap gap-4">
-            <div className="flex-1 min-w-64">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-4">
+            <div className="flex-1 min-w-full sm:min-w-64">
               <Input
                 placeholder="Search transactions by narration or account..."
                 value={searchTerm}
