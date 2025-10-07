@@ -1382,12 +1382,39 @@ const AccountsPage = () => {
                       {account.category}
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <div className="text-right">
-                      <p className={`font-bold text-lg ${account.current_balance >= 0 ? 'text-emerald-600' : 'text-red-600'}`} data-testid={`account-balance-${account.id}`}>
-                        {formatIndianCurrency(account.current_balance)}
-                      </p>
-                      <p className="text-sm text-slate-500">Current Balance</p>
+                  <div className="flex items-center gap-6">
+                    {/* Debit Amount - Left */}
+                    <div className="text-left min-w-[120px]">
+                      {account.current_balance >= 0 ? (
+                        <>
+                          <p className="font-bold text-lg text-blue-600" data-testid={`account-debit-${account.id}`}>
+                            {formatIndianCurrency(account.current_balance)}
+                          </p>
+                          <p className="text-xs text-blue-500">Dr Balance</p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="font-bold text-lg text-gray-400">-</p>
+                          <p className="text-xs text-gray-400">Dr Balance</p>
+                        </>
+                      )}
+                    </div>
+                    
+                    {/* Credit Amount - Right */}
+                    <div className="text-right min-w-[120px]">
+                      {account.current_balance < 0 ? (
+                        <>
+                          <p className="font-bold text-lg text-green-600" data-testid={`account-credit-${account.id}`}>
+                            {formatIndianCurrency(Math.abs(account.current_balance))}
+                          </p>
+                          <p className="text-xs text-green-500">Cr Balance</p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="font-bold text-lg text-gray-400">-</p>
+                          <p className="text-xs text-gray-400">Cr Balance</p>
+                        </>
+                      )}
                     </div>
                     
                     {/* Actions Dropdown */}
