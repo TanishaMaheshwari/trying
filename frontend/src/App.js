@@ -335,7 +335,7 @@ const Dashboard = () => {
         <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200" data-testid="net-difference-card">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-amber-800">Net Difference</CardTitle>
-            <DollarSign className="h-4 w-4 text-amber-600" />
+            <IndianRupee className="h-4 w-4 text-amber-600" />
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${summary.net_difference >= 0 ? 'text-emerald-600' : 'text-red-600'}`} data-testid="net-difference-amount">
