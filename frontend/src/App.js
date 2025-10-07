@@ -596,11 +596,12 @@ const AddTransaction = () => {
 
   const createAccount = async () => {
     try {
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
       const accountData = {
         ...newAccount,
         opening_balance: parseFloat(newAccount.opening_balance) || 0
       };
-      await axios.post(`${API}/accounts`, accountData);
+      await axios.post(`${API}/accounts?bookId=${bookId}`, accountData);
       setNewAccount({ name: '', category: '', opening_balance: '', opening_balance_type: 'Dr' });
       setShowAddAccount(false);
       fetchAccounts();
@@ -1114,11 +1115,12 @@ const AccountsPage = () => {
 
   const createAccount = async () => {
     try {
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
       const accountData = {
         ...newAccount,
         opening_balance: parseFloat(newAccount.opening_balance) || 0
       };
-      await axios.post(`${API}/accounts`, accountData);
+      await axios.post(`${API}/accounts?bookId=${bookId}`, accountData);
       setNewAccount({ name: '', category: '', opening_balance: '', opening_balance_type: 'Dr' });
       setShowAddAccount(false);
       fetchAccounts();
