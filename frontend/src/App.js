@@ -2310,7 +2310,7 @@ const SettingsPage = () => {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
-                      <DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => renameBook(book.id)}>
                         <Edit2 className="mr-2 h-4 w-4" />
                         Rename
                       </DropdownMenuItem>
