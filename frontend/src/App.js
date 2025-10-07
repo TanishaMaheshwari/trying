@@ -1346,7 +1346,23 @@ const AccountsPage = () => {
 
       <Card data-testid="accounts-list-card">
         <CardHeader>
-          <CardTitle>All Accounts ({filteredAccounts.length} of {accounts.length})</CardTitle>
+          <div className="flex justify-between items-center">
+            <CardTitle>All Accounts ({filteredAccounts.length} of {accounts.length})</CardTitle>
+            <div className="flex gap-4 text-sm">
+              <div className="text-right">
+                <span className="font-semibold text-blue-600">Total Dr: </span>
+                <span className="font-bold">
+                  {formatIndianCurrency(filteredAccounts.reduce((sum, acc) => acc.current_balance > 0 ? sum + acc.current_balance : sum, 0))}
+                </span>
+              </div>
+              <div className="text-right">
+                <span className="font-semibold text-green-600">Total Cr: </span>
+                <span className="font-bold">
+                  {formatIndianCurrency(Math.abs(filteredAccounts.reduce((sum, acc) => acc.current_balance < 0 ? sum + acc.current_balance : sum, 0)))}
+                </span>
+              </div>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           {filteredAccounts.length === 0 ? (
