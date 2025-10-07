@@ -123,6 +123,18 @@ async def get_categories():
     
     return categories
 
+@api_router.put("/categories/{category_id}", response_model=AccountCategory)
+async def update_category(category_id: str, category_data: AccountCategoryCreate):
+    category = await db.categories.find_one({"id": category_id})
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    
+    update_data = category_data.dict()
+    await db.categories.update_one({"id": category_id}, {"$set": update_data})
+    
+    updated_category = await db.categories.find_one({"id": category_id})
+    return AccountCategory(**parse_from_mongo(updated_category))
+
 @api_router.delete("/categories/{category_id}")
 async def delete_category(category_id: str):
     # Check if category is used by any accounts
