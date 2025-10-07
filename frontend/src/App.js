@@ -1841,7 +1841,8 @@ const AccountLedger = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
+          {/* Desktop Table View */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full border-collapse ledger-table">
               <thead>
                 <tr className="border-b-2">
@@ -1874,6 +1875,46 @@ const AccountLedger = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="md:hidden space-y-3">
+            {ledgerData.ledger_entries.map((entry, index) => (
+              <Card key={index} className="p-4 border-l-4 border-l-emerald-500">
+                <div className="flex justify-between items-start mb-2">
+                  <div className="text-sm font-medium text-slate-600">
+                    {new Date(entry.date).toLocaleDateString('en-IN')}
+                  </div>
+                  <div className={`text-sm font-bold ${entry.balance >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                    Balance: {formatIndianCurrency(entry.balance)}
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <div className="text-sm">
+                    <span className="font-medium text-slate-700">From/To:</span> {entry.other_account}
+                  </div>
+                  <div className="text-sm">
+                    <span className="font-medium text-slate-700">Narration:</span> {entry.narration}
+                  </div>
+                  
+                  <div className="flex justify-between pt-2 border-t">
+                    <div className="flex flex-col">
+                      <span className="text-xs text-slate-500 uppercase tracking-wide">Debit</span>
+                      <span className={`text-sm font-semibold ${entry.debit_amount > 0 ? 'text-emerald-600' : 'text-slate-400'}`}>
+                        {entry.debit_amount > 0 ? formatIndianCurrency(entry.debit_amount) : '-'}
+                      </span>
+                    </div>
+                    <div className="flex flex-col text-right">
+                      <span className="text-xs text-slate-500 uppercase tracking-wide">Credit</span>
+                      <span className={`text-sm font-semibold ${entry.credit_amount > 0 ? 'text-red-600' : 'text-slate-400'}`}>
+                        {entry.credit_amount > 0 ? formatIndianCurrency(entry.credit_amount) : '-'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            ))}
           </div>
         </CardContent>
       </Card>
