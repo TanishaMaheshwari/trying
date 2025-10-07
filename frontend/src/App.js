@@ -1865,7 +1865,8 @@ const CategoriesPage = () => {
 
   const createCategory = async () => {
     try {
-      await axios.post(`${API}/categories`, newCategory);
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
+      await axios.post(`${API}/categories?bookId=${bookId}`, newCategory);
       setNewCategory({ name: '' });
       setShowAddCategory(false);
       fetchCategories();
