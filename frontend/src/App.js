@@ -677,7 +677,9 @@ const AddTransaction = () => {
         credit_account_id: '',
         credit_account_name: '',
         credit_amount: '',
-        use_dual_narration: false
+        use_dual_narration: false,
+        use_split_entry: false,
+        split_entries: []
       });
       
       alert('Transaction saved successfully! You can add another transaction.');
