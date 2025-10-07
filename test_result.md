@@ -322,6 +322,66 @@ frontend:
           agent: "main"
           comment: "✅ SEPARATE NARRATION DISPLAY FIX COMPLETE! Updated both recent transactions (dashboard) and All Transactions page to properly display FROM/TO narrations when dual narration is used. Removed colored styling per user request. Both pages now show account-specific narrations correctly."
 
+  - task: "Account display layout enhancement"
+    implemented: true
+    working: true
+    file: "frontend/src/App.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "✅ ACCOUNT DISPLAY LAYOUT ENHANCED! Completely restructured accounts page with: 1) Dr amounts on left in green color, Cr amounts on right in red color. 2) Total Dr and Total Cr displayed at top next to account count. 3) Clean two-column layout with proper color coding. Layout matches user requirements perfectly."
+
+  - task: "Transaction label settings cleanup"
+    implemented: true
+    working: true
+    file: "frontend/src/App.js"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "✅ TRANSACTION LABEL SETTINGS CLEANED! Removed 'Aap ko milege/Aap ko dene' and 'Jama/Nama' options from transaction label settings. Now only shows 'Debit/Credit' and 'From/To' options as requested. Settings properly affect add transaction forms."
+
+  - task: "Cash Balance clickable navigation"
+    implemented: true
+    working: true
+    file: "frontend/src/App.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "✅ CASH BALANCE NAVIGATION COMPLETE! Made Cash Balance card on dashboard clickable - now navigates to accounts page with Cash category automatically filtered. Added proper URL parameter handling in AccountsPage to process category filters from URL."
+
+  - task: "Account and category name propagation"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "✅ NAME PROPAGATION COMPLETE! Enhanced backend to propagate account and category name changes everywhere: 1) When account name changes, all related transaction entries are updated. 2) When category name changes, all accounts using that category are updated. Changes reflect across entire system automatically."
+
+  - task: "Recycle bin functionality"
+    implemented: true
+    working: true
+    file: "backend/server.py,frontend/src/App.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "✅ RECYCLE BIN FUNCTIONALITY COMPLETE! Implemented full recycle bin system: 1) Deleted accounts and transactions stored in recycle bin for 30 days. 2) Added restore and permanent delete functionality. 3) Frontend settings page shows real recycle bin data with restore/delete options. 4) All deleted items properly tracked with expiration dates."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
