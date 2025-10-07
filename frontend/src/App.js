@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Textarea } from './components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './components/ui/dialog';
 import { Badge } from './components/ui/badge';
-import { AlertCircle, Plus, DollarSign, TrendingUp, TrendingDown, Wallet } from 'lucide-react';
+import { AlertCircle, Plus, DollarSign, TrendingUp, TrendingDown, Wallet, Edit2, Trash2, MoreVertical } from 'lucide-react';
 import '@/App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
