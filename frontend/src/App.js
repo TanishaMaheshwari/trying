@@ -2219,6 +2219,26 @@ const SettingsPage = () => {
     }
   };
 
+  const clearBookData = async (bookId, withSample = false) => {
+    try {
+      const response = await axios.post(`${API}/books/${bookId}/clear?reset_with_sample=${withSample}`);
+      
+      if (response.data.sample_data_created) {
+        alert(`Book data cleared and reset with sample data! Created ${response.data.sample_accounts_created} accounts and ${response.data.sample_categories_created} categories.`);
+      } else {
+        alert(`Book data cleared successfully! Deleted ${response.data.accounts_deleted} accounts, ${response.data.transactions_deleted} transactions, and ${response.data.categories_deleted} categories.`);
+      }
+      
+      setShowClearDataDialog(null);
+      
+      // Refresh the page or redirect to force data reload
+      window.location.reload();
+    } catch (error) {
+      console.error('Error clearing book data:', error);
+      alert('Failed to clear book data. Please try again.');
+    }
+  };
+
   const restoreItem = (itemId) => {
     setRecycleBinItems(prev => prev.filter(item => item.id !== itemId));
     alert('Item restored successfully!');
