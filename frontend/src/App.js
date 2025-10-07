@@ -65,16 +65,26 @@ const BookSelector = () => {
   const [newBookName, setNewBookName] = useState('');
 
   const switchBook = (bookName) => {
-    setActiveBook(bookName);
-    GlobalState.activeBook = bookName;
-    // Update books to set the active one
-    const updatedBooks = books.map(book => ({
-      ...book,
-      isActive: book.name === bookName
-    }));
-    setBooks(updatedBooks);
-    GlobalState.books = updatedBooks;
-    window.location.reload(); // Reload to show new book data
+    const selectedBook = books.find(book => book.name === bookName);
+    if (selectedBook) {
+      setActiveBook(bookName);
+      GlobalState.activeBook = bookName;
+      GlobalState.activeBookId = selectedBook.id;
+      
+      // Update books to set the active one
+      const updatedBooks = books.map(book => ({
+        ...book,
+        isActive: book.name === bookName
+      }));
+      setBooks(updatedBooks);
+      GlobalState.books = updatedBooks;
+      
+      // Store in localStorage for persistence
+      localStorage.setItem('activeBook', bookName);
+      localStorage.setItem('activeBookId', selectedBook.id);
+      
+      window.location.reload(); // Reload to show new book data
+    }
   };
 
   const createNewBook = () => {
