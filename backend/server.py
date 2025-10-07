@@ -302,18 +302,20 @@ async def create_transaction(transaction_data: TransactionCreate, bookId: str = 
         raise HTTPException(status_code=400, detail="Debit and credit amounts must be equal")
     
     # Create transaction entries
+    # FROM account (debit_account_id) gets CREDIT entry (money going out, balance decreases)
+    # TO account (credit_account_id) gets DEBIT entry (money coming in, balance increases)
     entries = [
         TransactionEntry(
             account_id=transaction_data.debit_account_id,
             account_name=debit_account["name"],
-            debit_amount=transaction_data.debit_amount,
-            credit_amount=0.0
+            debit_amount=0.0,
+            credit_amount=transaction_data.debit_amount
         ),
         TransactionEntry(
             account_id=transaction_data.credit_account_id,
             account_name=credit_account["name"],
-            debit_amount=0.0,
-            credit_amount=transaction_data.credit_amount
+            debit_amount=transaction_data.credit_amount,
+            credit_amount=0.0
         )
     ]
     
