@@ -521,10 +521,13 @@ const AddTransaction = () => {
   const [categories, setCategories] = useState([]);
   const [formData, setFormData] = useState({
     narration: '',
+    debit_narration: '',
+    credit_narration: '', 
     debit_account_id: '',
     debit_amount: '',
     credit_account_id: '',
-    credit_amount: ''
+    credit_amount: '',
+    use_dual_narration: false
   });
   const [showAddAccount, setShowAddAccount] = useState(false);
   const [showAddCategory, setShowAddCategory] = useState(false);
