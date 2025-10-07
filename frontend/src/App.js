@@ -2357,6 +2357,13 @@ const SettingsPage = () => {
                         Rename
                       </DropdownMenuItem>
                       <DropdownMenuItem 
+                        className="text-orange-600"
+                        onClick={() => setShowClearDataDialog(book)}
+                      >
+                        <AlertCircle className="mr-2 h-4 w-4" />
+                        Clear All Data
+                      </DropdownMenuItem>
+                      <DropdownMenuItem 
                         className="text-red-600"
                         onClick={() => deleteBook(book.id)}
                       >
