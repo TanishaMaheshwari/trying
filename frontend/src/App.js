@@ -395,9 +395,6 @@ const Dashboard = () => {
     </div>
   );
 };
-    </div>
-  );
-};
 
 // Add Transaction Component
 const AddTransaction = () => {
