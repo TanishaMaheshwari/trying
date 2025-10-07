@@ -1295,8 +1295,8 @@ const AccountLedger = () => {
     <div className="space-y-8">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-4xl font-bold text-slate-900">Account Ledger</h1>
-          <p className="text-slate-600 mt-2">{ledgerData.account.name} - {ledgerData.account.category}</p>
+          <h1 className="text-3xl font-bold text-slate-900">{ledgerData.account.name}</h1>
+          <p className="text-slate-600 mt-1">{ledgerData.account.category} Account</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={exportToPDF}>
@@ -1324,7 +1324,7 @@ const AccountLedger = () => {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
+            <table className="w-full border-collapse ledger-table">
               <thead>
                 <tr className="border-b-2">
                   <th className="text-left p-2 font-semibold">Date</th>
