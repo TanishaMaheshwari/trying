@@ -491,10 +491,21 @@ async def get_account_ledger(account_id: str):
             if credit_amount > 0:
                 running_balance -= credit_amount
             
+            # Determine which narration to show based on account type
+            narration_to_show = str(transaction["narration"])  # Default narration
+            
+            # If separate narrations exist, use account-specific one
+            if debit_amount > 0 and transaction.get("debit_narration"):
+                # This account is the debit account, show debit narration
+                narration_to_show = str(transaction["debit_narration"])
+            elif credit_amount > 0 and transaction.get("credit_narration"):
+                # This account is the credit account, show credit narration
+                narration_to_show = str(transaction["credit_narration"])
+            
             ledger_entries.append({
                 "transaction_id": str(transaction["id"]),
                 "date": str(transaction["date"]),
-                "narration": str(transaction["narration"]),
+                "narration": narration_to_show,
                 "other_account": str(other_account_name),
                 "debit_amount": debit_amount,
                 "credit_amount": credit_amount,
