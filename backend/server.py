@@ -183,8 +183,18 @@ async def update_account(account_id: str, account_data: AccountCreate):
     if not account:
         raise HTTPException(status_code=404, detail="Account not found")
     
+    old_name = account["name"]
     update_data = account_data.dict()
+    
+    # Update account
     await db.accounts.update_one({"id": account_id}, {"$set": update_data})
+    
+    # If name changed, update all transactions with this account
+    if old_name != account_data.name:
+        await db.transactions.update_many(
+            {"entries.account_id": account_id},
+            {"$set": {"entries.$.account_name": account_data.name}}
+        )
     
     updated_account = await db.accounts.find_one({"id": account_id})
     return Account(**parse_from_mongo(updated_account))
