@@ -27,22 +27,28 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 # Enums and Models
-class AccountCategory(str, Enum):
-    CAPITAL = "Capital"
-    PARTY = "Party" 
-    CASH = "Cash"
-    OTHER = "Other"
+class AccountCategory(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AccountCategoryCreate(BaseModel):
+    name: str
 
 class Account(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
-    category: AccountCategory
+    category: str
     current_balance: float = 0.0
+    opening_balance: float = 0.0
+    opening_balance_type: str = "Dr"  # "Dr" or "Cr"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class AccountCreate(BaseModel):
     name: str
-    category: AccountCategory
+    category: str
+    opening_balance: float = 0.0
+    opening_balance_type: str = "Dr"
 
 class TransactionEntry(BaseModel):
     account_id: str
