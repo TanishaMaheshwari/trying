@@ -573,15 +573,45 @@ const AddTransaction = () => {
     setFormData(prev => {
       const updated = { ...prev, [field]: value };
       
-      // Auto-sync amounts
-      if (field === 'debit_amount') {
-        updated.credit_amount = value;
-      } else if (field === 'credit_amount') {
-        updated.debit_amount = value;
+      // Auto-sync amounts only in simple mode
+      if (!prev.use_split_entry) {
+        if (field === 'debit_amount') {
+          updated.credit_amount = value;
+        } else if (field === 'credit_amount') {
+          updated.debit_amount = value;
+        }
       }
       
       return updated;
     });
+  };
+
+  const addSplitEntry = (type) => {
+    setFormData(prev => ({
+      ...prev,
+      split_entries: [...prev.split_entries, {
+        type,
+        account_id: '',
+        amount: '',
+        id: Date.now()
+      }]
+    }));
+  };
+
+  const updateSplitEntry = (index, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      split_entries: prev.split_entries.map((entry, i) => 
+        i === index ? { ...entry, [field]: value } : entry
+      )
+    }));
+  };
+
+  const removeSplitEntry = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      split_entries: prev.split_entries.filter((_, i) => i !== index)
+    }));
   };
 
   const createCategory = async () => {
