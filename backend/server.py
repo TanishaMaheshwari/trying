@@ -544,9 +544,9 @@ async def get_account_ledger(account_id: str):
             credit_amount = float(transaction_entry.get("credit_amount", 0))
             
             if debit_amount > 0:
-                running_balance -= debit_amount
+                running_balance += debit_amount
             if credit_amount > 0:
-                running_balance += credit_amount
+                running_balance -= credit_amount
             
             # Determine which narration to show based on account type
             narration_to_show = str(transaction["narration"])  # Default narration
