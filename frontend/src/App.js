@@ -653,6 +653,7 @@ const AddTransaction = () => {
     }
 
     try {
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
       const transactionData = {
         narration: formData.narration,
         debit_narration: formData.debit_narration || formData.narration,
@@ -660,11 +661,10 @@ const AddTransaction = () => {
         debit_account_id: formData.debit_account_id,
         debit_amount: parseFloat(formData.debit_amount),
         credit_account_id: formData.credit_account_id,
-        credit_amount: parseFloat(formData.credit_amount),
-        bookId: GlobalState.activeBookId || '1'
+        credit_amount: parseFloat(formData.credit_amount)
       };
       
-      await axios.post(`${API}/transactions`, transactionData);
+      await axios.post(`${API}/transactions?bookId=${bookId}`, transactionData);
       
       // Reset form for new entry instead of navigating away
       setFormData({
