@@ -731,123 +731,169 @@ const AddTransaction = () => {
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Debit Side */}
-              <div className="space-y-4 p-4 border border-blue-200 rounded-lg bg-blue-50">
-                <h3 className="font-semibold text-blue-800">Debit</h3>
-                
-                <div>
-                  <Label htmlFor="debit-account">Account</Label>
-                  <div className="relative">
-                    <Input
-                      id="debit-account-input"
-                      placeholder="Type or select account..."
-                      value={accounts.find(acc => acc.id === formData.debit_account_id)?.name || ''}
-                      onChange={(e) => {
-                        const inputValue = e.target.value;
-                        const matchingAccount = accounts.find(acc => 
-                          acc.name.toLowerCase().includes(inputValue.toLowerCase())
-                        );
-                        if (matchingAccount) {
-                          handleInputChange('debit_account_id', matchingAccount.id);
-                        }
-                      }}
-                      list="debit-accounts"
-                    />
-                    <datalist id="debit-accounts">
-                      {accounts.map((account) => (
-                        <option key={account.id} value={account.name}>
-                          {account.name} ({account.category})
-                        </option>
-                      ))}
-                    </datalist>
+            {!formData.use_split_entry ? (
+              // Simple Entry Mode
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Debit Side */}
+                <div className="space-y-4 p-4 border border-blue-200 rounded-lg bg-blue-50">
+                  <h3 className="font-semibold text-blue-800">Debit</h3>
+                  
+                  <div>
+                    <Label htmlFor="debit-account">Account</Label>
+                    <div className="relative">
+                      <Input
+                        id="debit-account-input"
+                        placeholder="Type or select account..."
+                        value={accounts.find(acc => acc.id === formData.debit_account_id)?.name || ''}
+                        onChange={(e) => {
+                          const inputValue = e.target.value;
+                          const matchingAccount = accounts.find(acc => 
+                            acc.name.toLowerCase().includes(inputValue.toLowerCase())
+                          );
+                          if (matchingAccount) {
+                            handleInputChange('debit_account_id', matchingAccount.id);
+                          }
+                        }}
+                        list="debit-accounts"
+                      />
+                      <datalist id="debit-accounts">
+                        {accounts.map((account) => (
+                          <option key={account.id} value={account.name}>
+                            {account.name} ({account.category})
+                          </option>
+                        ))}
+                      </datalist>
+                    </div>
                   </div>
-                  <Select value={formData.debit_account_id} onValueChange={(value) => handleInputChange('debit_account_id', value)}>
-                    <SelectTrigger className="mt-2">
-                      <SelectValue placeholder="Or select from dropdown" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {accounts.map((account) => (
-                        <SelectItem key={account.id} value={account.id}>
-                          {account.name} ({account.category})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+
+                  <div>
+                    <Label htmlFor="debit-amount">Amount</Label>
+                    <Input
+                      id="debit-amount"
+                      type="number"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={formData.debit_amount}
+                      onChange={(e) => handleInputChange('debit_amount', e.target.value)}
+                      data-testid="debit-amount-input"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="debit-amount">Amount</Label>
-                  <Input
-                    id="debit-amount"
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={formData.debit_amount}
-                    onChange={(e) => handleInputChange('debit_amount', e.target.value)}
-                    data-testid="debit-amount-input"
-                  />
+                {/* Credit Side */}
+                <div className="space-y-4 p-4 border border-red-200 rounded-lg bg-red-50">
+                  <h3 className="font-semibold text-red-800">Credit</h3>
+                  
+                  <div>
+                    <Label htmlFor="credit-account">Account</Label>
+                    <div className="relative">
+                      <Input
+                        id="credit-account-input"
+                        placeholder="Type or select account..."
+                        value={accounts.find(acc => acc.id === formData.credit_account_id)?.name || ''}
+                        onChange={(e) => {
+                          const inputValue = e.target.value;
+                          const matchingAccount = accounts.find(acc => 
+                            acc.name.toLowerCase().includes(inputValue.toLowerCase())
+                          );
+                          if (matchingAccount) {
+                            handleInputChange('credit_account_id', matchingAccount.id);
+                          }
+                        }}
+                        list="credit-accounts"
+                      />
+                      <datalist id="credit-accounts">
+                        {accounts.map((account) => (
+                          <option key={account.id} value={account.name}>
+                            {account.name} ({account.category})
+                          </option>
+                        ))}
+                      </datalist>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="credit-amount">Amount</Label>
+                    <Input
+                      id="credit-amount"
+                      type="number"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={formData.credit_amount}
+                      onChange={(e) => handleInputChange('credit_amount', e.target.value)}
+                      data-testid="credit-amount-input"
+                    />
+                  </div>
                 </div>
               </div>
+            ) : (
+              // Split Entry Mode
+              <div className="space-y-6">
+                <Card className="p-4 border-blue-200 bg-blue-50">
+                  <h3 className="font-semibold text-blue-800 mb-4">Debit Accounts</h3>
+                  {formData.split_entries.filter(entry => entry.type === 'debit').map((entry, index) => (
+                    <div key={index} className="grid grid-cols-3 gap-2 mb-2">
+                      <Select value={entry.account_id} onValueChange={(value) => updateSplitEntry(index, 'account_id', value)}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select account" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {accounts.map((account) => (
+                            <SelectItem key={account.id} value={account.id}>
+                              {account.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        placeholder="Amount"
+                        value={entry.amount}
+                        onChange={(e) => updateSplitEntry(index, 'amount', e.target.value)}
+                      />
+                      <Button variant="outline" size="sm" onClick={() => removeSplitEntry(index)}>Remove</Button>
+                    </div>
+                  ))}
+                  <Button variant="outline" size="sm" onClick={() => addSplitEntry('debit')}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Debit Entry
+                  </Button>
+                </Card>
 
-              {/* Credit Side */}
-              <div className="space-y-4 p-4 border border-red-200 rounded-lg bg-red-50">
-                <h3 className="font-semibold text-red-800">Credit</h3>
-                
-                <div>
-                  <Label htmlFor="credit-account">Account</Label>
-                  <div className="relative">
-                    <Input
-                      id="credit-account-input"
-                      placeholder="Type or select account..."
-                      value={accounts.find(acc => acc.id === formData.credit_account_id)?.name || ''}
-                      onChange={(e) => {
-                        const inputValue = e.target.value;
-                        const matchingAccount = accounts.find(acc => 
-                          acc.name.toLowerCase().includes(inputValue.toLowerCase())
-                        );
-                        if (matchingAccount) {
-                          handleInputChange('credit_account_id', matchingAccount.id);
-                        }
-                      }}
-                      list="credit-accounts"
-                    />
-                    <datalist id="credit-accounts">
-                      {accounts.map((account) => (
-                        <option key={account.id} value={account.name}>
-                          {account.name} ({account.category})
-                        </option>
-                      ))}
-                    </datalist>
-                  </div>
-                  <Select value={formData.credit_account_id} onValueChange={(value) => handleInputChange('credit_account_id', value)}>
-                    <SelectTrigger className="mt-2">
-                      <SelectValue placeholder="Or select from dropdown" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {accounts.map((account) => (
-                        <SelectItem key={account.id} value={account.id}>
-                          {account.name} ({account.category})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="credit-amount">Amount</Label>
-                  <Input
-                    id="credit-amount"
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={formData.credit_amount}
-                    onChange={(e) => handleInputChange('credit_amount', e.target.value)}
-                    data-testid="credit-amount-input"
-                  />
-                </div>
+                <Card className="p-4 border-red-200 bg-red-50">
+                  <h3 className="font-semibold text-red-800 mb-4">Credit Accounts</h3>
+                  {formData.split_entries.filter(entry => entry.type === 'credit').map((entry, index) => (
+                    <div key={index} className="grid grid-cols-3 gap-2 mb-2">
+                      <Select value={entry.account_id} onValueChange={(value) => updateSplitEntry(index, 'account_id', value)}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select account" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {accounts.map((account) => (
+                            <SelectItem key={account.id} value={account.id}>
+                              {account.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        placeholder="Amount"
+                        value={entry.amount}
+                        onChange={(e) => updateSplitEntry(index, 'amount', e.target.value)}
+                      />
+                      <Button variant="outline" size="sm" onClick={() => removeSplitEntry(index)}>Remove</Button>
+                    </div>
+                  ))}
+                  <Button variant="outline" size="sm" onClick={() => addSplitEntry('credit')}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Credit Entry
+                  </Button>
+                </Card>
               </div>
-            </div>
+            )}
 
             <div className="flex items-center gap-2 mb-4">
               <input
