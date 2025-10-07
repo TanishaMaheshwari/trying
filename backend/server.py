@@ -166,8 +166,8 @@ async def create_account(account_data: AccountCreate):
     return account
 
 @api_router.get("/accounts", response_model=List[Account])
-async def get_accounts():
-    accounts = await db.accounts.find().to_list(length=None)
+async def get_accounts(bookId: str = "1"):
+    accounts = await db.accounts.find({"bookId": bookId}).to_list(length=None)
     return [Account(**parse_from_mongo(account)) for account in accounts]
 
 @api_router.get("/accounts/{account_id}", response_model=Account)
