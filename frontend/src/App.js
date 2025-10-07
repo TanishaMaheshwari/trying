@@ -2255,44 +2255,45 @@ const TransactionsPage = () => {
               <p className="text-slate-500">No transactions found</p>
             ) : (
               filteredTransactions.map((transaction) => (
-              <div key={transaction.id} className="flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow">
-                <div className="flex-1">
-                  <p className="font-medium">{transaction.narration}</p>
-                  <p className="text-sm text-slate-500">
-                    {new Date(transaction.date).toLocaleDateString('en-IN')}
-                  </p>
-                  <p className="text-sm text-slate-600">
-                    {transaction.entries.map(e => e.account_name).join(' → ')}
-                  </p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <p className="font-bold">{formatIndianCurrency(transaction.total_debit)}</p>
+                <div key={transaction.id} className="flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow">
+                  <div className="flex-1">
+                    <p className="font-medium">{transaction.narration}</p>
+                    <p className="text-sm text-slate-500">
+                      {new Date(transaction.date).toLocaleDateString('en-IN')}
+                    </p>
+                    <p className="text-sm text-slate-600">
+                      {transaction.entries.map(e => e.account_name).join(' → ')}
+                    </p>
                   </div>
-                  
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
-                        <MoreVertical className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleEditTransaction(transaction)}>
-                        <Edit2 className="mr-2 h-4 w-4" />
-                        Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuItem 
-                        onClick={() => setDeleteConfirmTransaction(transaction)}
-                        className="text-red-600"
-                      >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <p className="font-bold">{formatIndianCurrency(transaction.total_debit)}</p>
+                    </div>
+                    
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleEditTransaction(transaction)}>
+                          <Edit2 className="mr-2 h-4 w-4" />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => setDeleteConfirmTransaction(transaction)}
+                          className="text-red-600"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </CardContent>
       </Card>
