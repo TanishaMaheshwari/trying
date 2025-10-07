@@ -2076,6 +2076,8 @@ const SettingsPage = () => {
   const [showCreateBook, setShowCreateBook] = useState(false);
   const [showRecycleBin, setShowRecycleBin] = useState(false);
   const [newBookName, setNewBookName] = useState('');
+  const [showClearDataDialog, setShowClearDataDialog] = useState(null);
+  const [clearWithSample, setClearWithSample] = useState(true);
   const [recycleBinItems, setRecycleBinItems] = useState([
     { id: '1', name: 'Deleted Account 1', type: 'Account', deletedDate: '2025-01-01', daysLeft: 25 },
     { id: '2', name: 'Old Transaction', type: 'Transaction', deletedDate: '2025-01-05', daysLeft: 21 }
