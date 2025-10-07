@@ -278,15 +278,17 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-4xl font-bold text-slate-900">{localStorage.getItem('activeBook') || GlobalState.activeBook}</h1>
+    <div className="space-y-4 sm:space-y-8">
+      {/* Header - Mobile Optimized */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="hidden lg:block">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
+            {localStorage.getItem('activeBook') || GlobalState.activeBook}
+          </h1>
         </div>
         <Button 
           onClick={() => navigate('/add-transaction')} 
-          className="bg-emerald-600 hover:bg-emerald-700"
+          className="bg-emerald-600 hover:bg-emerald-700 w-full sm:w-auto"
           data-testid="add-transaction-btn"
         >
           <Plus className="w-4 h-4 mr-2" />
