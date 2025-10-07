@@ -194,7 +194,8 @@ const Dashboard = () => {
 
   const fetchRecentTransactions = async () => {
     try {
-      const response = await axios.get(`${API}/transactions?limit=5`);
+      const bookId = localStorage.getItem('activeBookId') || GlobalState.activeBookId || '1';
+      const response = await axios.get(`${API}/transactions?limit=5&bookId=${bookId}`);
       setRecentTransactions(response.data);
     } catch (error) {
       console.error('Error fetching transactions:', error);
