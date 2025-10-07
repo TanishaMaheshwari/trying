@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { Button } from './components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from './components/ui/card';
@@ -11,11 +11,17 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './components/ui/alert-dialog';
 import { Badge } from './components/ui/badge';
-import { AlertCircle, Plus, DollarSign, TrendingUp, TrendingDown, Wallet, Edit2, Trash2, MoreVertical } from 'lucide-react';
+import { AlertCircle, Plus, DollarSign, TrendingUp, TrendingDown, Wallet, Edit2, Trash2, MoreVertical, Filter, ArrowUpDown, Download, FileText, Image as ImageIcon, Eye } from 'lucide-react';
 import '@/App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+
+// Helper function for Indian currency formatting
+const formatIndianCurrency = (amount) => {
+  const formatted = Math.abs(amount).toLocaleString('en-IN');
+  return `₹${formatted}`;
+};
 
 // Dashboard Component
 const Dashboard = () => {
@@ -77,7 +83,7 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-blue-900" data-testid="total-debit-amount">
-              ₹{summary.total_debit.toLocaleString()}
+              {formatIndianCurrency(summary.total_debit)}
             </div>
           </CardContent>
         </Card>
@@ -89,7 +95,7 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-red-900" data-testid="total-credit-amount">
-              ₹{summary.total_credit.toLocaleString()}
+              {formatIndianCurrency(summary.total_credit)}
             </div>
           </CardContent>
         </Card>
@@ -101,7 +107,7 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-emerald-900" data-testid="cash-balance-amount">
-              ₹{summary.cash_balance.toLocaleString()}
+              {formatIndianCurrency(summary.cash_balance)}
             </div>
           </CardContent>
         </Card>
@@ -113,7 +119,7 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${summary.net_difference >= 0 ? 'text-emerald-600' : 'text-red-600'}`} data-testid="net-difference-amount">
-              ₹{summary.net_difference.toLocaleString()}
+              {formatIndianCurrency(summary.net_difference)}
             </div>
           </CardContent>
         </Card>
@@ -121,8 +127,11 @@ const Dashboard = () => {
 
       {/* Recent Transactions */}
       <Card data-testid="recent-transactions-card">
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Recent Transactions</CardTitle>
+          <Button variant="outline" size="sm" onClick={() => navigate('/transactions')}>
+            View All
+          </Button>
         </CardHeader>
         <CardContent>
           {recentTransactions.length === 0 ? (
@@ -134,11 +143,11 @@ const Dashboard = () => {
                   <div>
                     <p className="font-medium">{transaction.narration}</p>
                     <p className="text-sm text-slate-500">
-                      {new Date(transaction.date).toLocaleDateString()}
+                      {new Date(transaction.date).toLocaleDateString('en-IN')}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold">₹{transaction.total_debit.toLocaleString()}</p>
+                    <p className="font-bold">{formatIndianCurrency(transaction.total_debit)}</p>
                     <p className="text-sm text-slate-500">
                       {transaction.entries.map(e => e.account_name).join(' → ')}
                     </p>
@@ -156,6 +165,7 @@ const Dashboard = () => {
 // Add Transaction Component
 const AddTransaction = () => {
   const [accounts, setAccounts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [formData, setFormData] = useState({
     narration: '',
     debit_account_id: '',
@@ -164,11 +174,19 @@ const AddTransaction = () => {
     credit_amount: ''
   });
   const [showAddAccount, setShowAddAccount] = useState(false);
-  const [newAccount, setNewAccount] = useState({ name: '', category: '' });
+  const [showAddCategory, setShowAddCategory] = useState(false);
+  const [newAccount, setNewAccount] = useState({ 
+    name: '', 
+    category: '', 
+    opening_balance: '',
+    opening_balance_type: 'Dr'
+  });
+  const [newCategory, setNewCategory] = useState({ name: '' });
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchAccounts();
+    fetchCategories();
   }, []);
 
   const fetchAccounts = async () => {
@@ -177,6 +195,15 @@ const AddTransaction = () => {
       setAccounts(response.data);
     } catch (error) {
       console.error('Error fetching accounts:', error);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const response = await axios.get(`${API}/categories`);
+      setCategories(response.data);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
     }
   };
 
@@ -195,10 +222,25 @@ const AddTransaction = () => {
     });
   };
 
+  const createCategory = async () => {
+    try {
+      await axios.post(`${API}/categories`, newCategory);
+      setNewCategory({ name: '' });
+      setShowAddCategory(false);
+      fetchCategories();
+    } catch (error) {
+      console.error('Error creating category:', error);
+    }
+  };
+
   const createAccount = async () => {
     try {
-      await axios.post(`${API}/accounts`, newAccount);
-      setNewAccount({ name: '', category: '' });
+      const accountData = {
+        ...newAccount,
+        opening_balance: parseFloat(newAccount.opening_balance) || 0
+      };
+      await axios.post(`${API}/accounts`, accountData);
+      setNewAccount({ name: '', category: '', opening_balance: '', opening_balance_type: 'Dr' });
       setShowAddAccount(false);
       fetchAccounts();
     } catch (error) {
@@ -353,20 +395,86 @@ const AddTransaction = () => {
                     </div>
                     <div>
                       <Label htmlFor="account-category">Category</Label>
-                      <Select value={newAccount.category} onValueChange={(value) => setNewAccount(prev => ({ ...prev, category: value }))} data-testid="new-account-category-select">
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select category" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Capital">Capital</SelectItem>
-                          <SelectItem value="Party">Party</SelectItem>
-                          <SelectItem value="Cash">Cash</SelectItem>
-                          <SelectItem value="Other">Other</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <div className="flex gap-2">
+                        <Select 
+                          value={newAccount.category} 
+                          onValueChange={(value) => setNewAccount(prev => ({ ...prev, category: value }))} 
+                          data-testid="new-account-category-select"
+                        >
+                          <SelectTrigger className="flex-1">
+                            <SelectValue placeholder="Select category" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {categories.map((category) => (
+                              <SelectItem key={category.id} value={category.name}>
+                                {category.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setShowAddCategory(true)}
+                        >
+                          <Plus className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="col-span-2">
+                        <Label htmlFor="opening-balance">Opening Balance</Label>
+                        <Input
+                          id="opening-balance"
+                          type="number"
+                          step="0.01"
+                          placeholder="0.00"
+                          value={newAccount.opening_balance}
+                          onChange={(e) => setNewAccount(prev => ({ ...prev, opening_balance: e.target.value }))}
+                          data-testid="opening-balance-input"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="balance-type">Type</Label>
+                        <Select 
+                          value={newAccount.opening_balance_type} 
+                          onValueChange={(value) => setNewAccount(prev => ({ ...prev, opening_balance_type: value }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Dr">Dr</SelectItem>
+                            <SelectItem value="Cr">Cr</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                     <Button onClick={createAccount} className="w-full" data-testid="create-account-btn">
                       Create Account
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+              
+              <Dialog open={showAddCategory} onOpenChange={setShowAddCategory}>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Category</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="category-name">Category Name</Label>
+                      <Input
+                        id="category-name"
+                        placeholder="Enter category name"
+                        value={newCategory.name}
+                        onChange={(e) => setNewCategory(prev => ({ ...prev, name: e.target.value }))}
+                      />
+                    </div>
+                    <Button onClick={createCategory} className="w-full">
+                      Create Category
                     </Button>
                   </div>
                 </DialogContent>
@@ -382,15 +490,31 @@ const AddTransaction = () => {
 // Accounts Management Component
 const AccountsPage = () => {
   const [accounts, setAccounts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [filteredAccounts, setFilteredAccounts] = useState([]);
+  const [sortBy, setSortBy] = useState('name');
+  const [filterBy, setFilterBy] = useState('all');
   const [editingAccount, setEditingAccount] = useState(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showAddAccount, setShowAddAccount] = useState(false);
   const [editFormData, setEditFormData] = useState({ name: '', category: '' });
+  const [newAccount, setNewAccount] = useState({ 
+    name: '', 
+    category: '', 
+    opening_balance: '',
+    opening_balance_type: 'Dr'
+  });
   const [deleteConfirmAccount, setDeleteConfirmAccount] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchAccounts();
+    fetchCategories();
   }, []);
+
+  useEffect(() => {
+    handleFilterAndSort();
+  }, [accounts, sortBy, filterBy]);
 
   const fetchAccounts = async () => {
     try {
@@ -401,6 +525,48 @@ const AccountsPage = () => {
     }
   };
 
+  const fetchCategories = async () => {
+    try {
+      const response = await axios.get(`${API}/categories`);
+      setCategories(response.data);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  };
+
+  const handleFilterAndSort = () => {
+    let filtered = [...accounts];
+    
+    // Apply filter
+    if (filterBy !== 'all') {
+      if (filterBy === 'debit') {
+        filtered = filtered.filter(account => account.current_balance > 0);
+      } else if (filterBy === 'credit') {
+        filtered = filtered.filter(account => account.current_balance < 0);
+      } else {
+        filtered = filtered.filter(account => account.category === filterBy);
+      }
+    }
+    
+    // Apply sort
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case 'name':
+          return a.name.localeCompare(b.name);
+        case 'balance':
+          return Math.abs(b.current_balance) - Math.abs(a.current_balance);
+        case 'recent':
+          return new Date(b.created_at) - new Date(a.created_at);
+        case 'category':
+          return a.category.localeCompare(b.category);
+        default:
+          return 0;
+      }
+    });
+    
+    setFilteredAccounts(filtered);
+  };
+
   const getCategoryColor = (category) => {
     const colors = {
       Capital: 'bg-purple-100 text-purple-800',
@@ -408,7 +574,7 @@ const AccountsPage = () => {
       Cash: 'bg-green-100 text-green-800',
       Other: 'bg-gray-100 text-gray-800'
     };
-    return colors[category] || 'bg-gray-100 text-gray-800';
+    return colors[category] || 'bg-orange-100 text-orange-800';
   };
 
   const handleEditAccount = (account) => {
@@ -430,6 +596,21 @@ const AccountsPage = () => {
     }
   };
 
+  const createAccount = async () => {
+    try {
+      const accountData = {
+        ...newAccount,
+        opening_balance: parseFloat(newAccount.opening_balance) || 0
+      };
+      await axios.post(`${API}/accounts`, accountData);
+      setNewAccount({ name: '', category: '', opening_balance: '', opening_balance_type: 'Dr' });
+      setShowAddAccount(false);
+      fetchAccounts();
+    } catch (error) {
+      console.error('Error creating account:', error);
+    }
+  };
+
   const handleDeleteAccount = async (accountId) => {
     try {
       await axios.delete(`${API}/accounts/${accountId}`);
@@ -445,26 +626,82 @@ const AccountsPage = () => {
     }
   };
 
+  const handleAccountClick = (accountId) => {
+    navigate(`/ledger/${accountId}`);
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
         <h1 className="text-4xl font-bold text-slate-900">Accounts</h1>
-        <Button variant="outline" onClick={() => navigate('/')} data-testid="back-to-dashboard-from-accounts-btn">
-          ← Back to Dashboard
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setShowAddAccount(true)} data-testid="add-account-top-btn">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Account
+          </Button>
+          <Button variant="outline" onClick={() => navigate('/')} data-testid="back-to-dashboard-from-accounts-btn">
+            ← Back to Dashboard
+          </Button>
+        </div>
       </div>
+
+      {/* Filters and Sort */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex flex-wrap gap-4">
+            <div className="flex items-center gap-2">
+              <Filter className="w-4 h-4" />
+              <Label>Filter:</Label>
+              <Select value={filterBy} onValueChange={setFilterBy}>
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Accounts</SelectItem>
+                  <SelectItem value="debit">Debit Balance</SelectItem>
+                  <SelectItem value="credit">Credit Balance</SelectItem>
+                  {categories.map(cat => (
+                    <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <ArrowUpDown className="w-4 h-4" />
+              <Label>Sort by:</Label>
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="name">Name</SelectItem>
+                  <SelectItem value="balance">Balance</SelectItem>
+                  <SelectItem value="recent">Recent</SelectItem>
+                  <SelectItem value="category">Category</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card data-testid="accounts-list-card">
         <CardHeader>
-          <CardTitle>All Accounts</CardTitle>
+          <CardTitle>All Accounts ({filteredAccounts.length})</CardTitle>
         </CardHeader>
         <CardContent>
-          {accounts.length === 0 ? (
-            <p className="text-slate-500">No accounts created yet</p>
+          {filteredAccounts.length === 0 ? (
+            <p className="text-slate-500">No accounts found</p>
           ) : (
             <div className="space-y-4">
-              {accounts.map((account) => (
-                <div key={account.id} className="flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow" data-testid={`account-${account.id}`}>
+              {filteredAccounts.map((account) => (
+                <div 
+                  key={account.id} 
+                  className="flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow cursor-pointer" 
+                  data-testid={`account-${account.id}`}
+                  onClick={() => handleAccountClick(account.id)}
+                >
                   <div>
                     <h3 className="font-semibold">{account.name}</h3>
                     <Badge className={getCategoryColor(account.category)}>
@@ -474,25 +711,38 @@ const AccountsPage = () => {
                   <div className="flex items-center gap-4">
                     <div className="text-right">
                       <p className={`font-bold text-lg ${account.current_balance >= 0 ? 'text-emerald-600' : 'text-red-600'}`} data-testid={`account-balance-${account.id}`}>
-                        ₹{account.current_balance.toLocaleString()}
+                        {formatIndianCurrency(account.current_balance)}
                       </p>
                       <p className="text-sm text-slate-500">Current Balance</p>
                     </div>
                     
                     {/* Actions Dropdown */}
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
+                      <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                         <Button variant="ghost" className="h-8 w-8 p-0" data-testid={`account-actions-${account.id}`}>
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleEditAccount(account)} data-testid={`edit-account-${account.id}`}>
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          handleAccountClick(account.id);
+                        }} data-testid={`view-ledger-${account.id}`}>
+                          <Eye className="mr-2 h-4 w-4" />
+                          View Ledger
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditAccount(account);
+                        }} data-testid={`edit-account-${account.id}`}>
                           <Edit2 className="mr-2 h-4 w-4" />
                           Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem 
-                          onClick={() => setDeleteConfirmAccount(account)} 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteConfirmAccount(account);
+                          }} 
                           className="text-red-600"
                           data-testid={`delete-account-${account.id}`}
                         >
@@ -508,6 +758,75 @@ const AccountsPage = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Add Account Dialog */}
+      <Dialog open={showAddAccount} onOpenChange={setShowAddAccount}>
+        <DialogContent data-testid="add-account-top-dialog">
+          <DialogHeader>
+            <DialogTitle>Add New Account</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="account-name">Account Name</Label>
+              <Input
+                id="account-name"
+                placeholder="Enter account name"
+                value={newAccount.name}
+                onChange={(e) => setNewAccount(prev => ({ ...prev, name: e.target.value }))}
+              />
+            </div>
+            <div>
+              <Label htmlFor="account-category">Category</Label>
+              <Select 
+                value={newAccount.category} 
+                onValueChange={(value) => setNewAccount(prev => ({ ...prev, category: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((category) => (
+                    <SelectItem key={category.id} value={category.name}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <div className="col-span-2">
+                <Label htmlFor="opening-balance">Opening Balance</Label>
+                <Input
+                  id="opening-balance"
+                  type="number"
+                  step="0.01"
+                  placeholder="0.00"
+                  value={newAccount.opening_balance}
+                  onChange={(e) => setNewAccount(prev => ({ ...prev, opening_balance: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label htmlFor="balance-type">Type</Label>
+                <Select 
+                  value={newAccount.opening_balance_type} 
+                  onValueChange={(value) => setNewAccount(prev => ({ ...prev, opening_balance_type: value }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Dr">Dr</SelectItem>
+                    <SelectItem value="Cr">Cr</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <Button onClick={createAccount} className="w-full">
+              Create Account
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Edit Account Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
@@ -533,10 +852,11 @@ const AccountsPage = () => {
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Capital">Capital</SelectItem>
-                  <SelectItem value="Party">Party</SelectItem>
-                  <SelectItem value="Cash">Cash</SelectItem>
-                  <SelectItem value="Other">Other</SelectItem>
+                  {categories.map((category) => (
+                    <SelectItem key={category.id} value={category.name}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -584,6 +904,395 @@ const AccountsPage = () => {
   );
 };
 
+// Account Ledger Component
+const AccountLedger = () => {
+  const { accountId } = useParams();
+  const [ledgerData, setLedgerData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchLedgerData();
+  }, [accountId]);
+
+  const fetchLedgerData = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.get(`${API}/accounts/${accountId}/ledger`);
+      setLedgerData(response.data);
+    } catch (error) {
+      console.error('Error fetching ledger:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const exportToPDF = () => {
+    // This would integrate with a PDF generation library
+    alert('PDF export functionality will be implemented');
+  };
+
+  const exportToImage = () => {
+    // This would capture the ledger as an image
+    alert('Image export functionality will be implemented');
+  };
+
+  if (loading) {
+    return <div className="flex justify-center items-center h-64">Loading ledger...</div>;
+  }
+
+  if (!ledgerData) {
+    return <div className="flex justify-center items-center h-64">Account not found</div>;
+  }
+
+  return (
+    <div className="space-y-8">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-4xl font-bold text-slate-900">Account Ledger</h1>
+          <p className="text-slate-600 mt-2">{ledgerData.account.name} - {ledgerData.account.category}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={exportToPDF}>
+            <FileText className="w-4 h-4 mr-2" />
+            Export PDF
+          </Button>
+          <Button variant="outline" onClick={exportToImage}>
+            <ImageIcon className="w-4 h-4 mr-2" />
+            Export Image
+          </Button>
+          <Button variant="outline" onClick={() => navigate('/accounts')}>
+            ← Back to Accounts
+          </Button>
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex justify-between items-center">
+            Ledger Entries
+            <Badge variant="outline" className="text-lg font-bold">
+              Closing Balance: {formatIndianCurrency(ledgerData.closing_balance)}
+            </Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b-2">
+                  <th className="text-left p-2 font-semibold">Date</th>
+                  <th className="text-left p-2 font-semibold">From/To Account</th>
+                  <th className="text-left p-2 font-semibold">Narration</th>
+                  <th className="text-right p-2 font-semibold">Debit</th>
+                  <th className="text-right p-2 font-semibold">Credit</th>
+                  <th className="text-right p-2 font-semibold">Balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ledgerData.ledger_entries.map((entry, index) => (
+                  <tr key={index} className="border-b hover:bg-slate-50">
+                    <td className="p-2">
+                      {new Date(entry.date).toLocaleDateString('en-IN')}
+                    </td>
+                    <td className="p-2">{entry.other_account}</td>
+                    <td className="p-2">{entry.narration}</td>
+                    <td className="p-2 text-right">
+                      {entry.debit_amount > 0 ? formatIndianCurrency(entry.debit_amount) : '-'}
+                    </td>
+                    <td className="p-2 text-right">
+                      {entry.credit_amount > 0 ? formatIndianCurrency(entry.credit_amount) : '-'}
+                    </td>
+                    <td className={`p-2 text-right font-semibold ${entry.balance >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                      {formatIndianCurrency(entry.balance)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+// Transactions List Component
+const TransactionsPage = () => {
+  const [transactions, setTransactions] = useState([]);
+  const [editingTransaction, setEditingTransaction] = useState(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [accounts, setAccounts] = useState([]);
+  const [editFormData, setEditFormData] = useState({
+    narration: '',
+    debit_account_id: '',
+    debit_amount: '',
+    credit_account_id: '',
+    credit_amount: ''
+  });
+  const [deleteConfirmTransaction, setDeleteConfirmTransaction] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchTransactions();
+    fetchAccounts();
+  }, []);
+
+  const fetchTransactions = async () => {
+    try {
+      const response = await axios.get(`${API}/transactions?limit=50`);
+      setTransactions(response.data);
+    } catch (error) {
+      console.error('Error fetching transactions:', error);
+    }
+  };
+
+  const fetchAccounts = async () => {
+    try {
+      const response = await axios.get(`${API}/accounts`);
+      setAccounts(response.data);
+    } catch (error) {
+      console.error('Error fetching accounts:', error);
+    }
+  };
+
+  const handleEditTransaction = (transaction) => {
+    const debitEntry = transaction.entries.find(e => e.debit_amount > 0);
+    const creditEntry = transaction.entries.find(e => e.credit_amount > 0);
+    
+    setEditingTransaction(transaction);
+    setEditFormData({
+      narration: transaction.narration,
+      debit_account_id: debitEntry?.account_id || '',
+      debit_amount: debitEntry?.debit_amount || '',
+      credit_account_id: creditEntry?.account_id || '',
+      credit_amount: creditEntry?.credit_amount || ''
+    });
+    setShowEditDialog(true);
+  };
+
+  const handleUpdateTransaction = async () => {
+    try {
+      await axios.put(`${API}/transactions/${editingTransaction.id}`, {
+        ...editFormData,
+        debit_amount: parseFloat(editFormData.debit_amount),
+        credit_amount: parseFloat(editFormData.credit_amount)
+      });
+      setShowEditDialog(false);
+      setEditingTransaction(null);
+      fetchTransactions();
+    } catch (error) {
+      console.error('Error updating transaction:', error);
+      alert('Error updating transaction');
+    }
+  };
+
+  const handleDeleteTransaction = async (transactionId) => {
+    try {
+      await axios.delete(`${API}/transactions/${transactionId}`);
+      setDeleteConfirmTransaction(null);
+      fetchTransactions();
+    } catch (error) {
+      console.error('Error deleting transaction:', error);
+      alert('Error deleting transaction');
+    }
+  };
+
+  const handleInputChange = (field, value) => {
+    setEditFormData(prev => {
+      const updated = { ...prev, [field]: value };
+      
+      // Auto-sync amounts
+      if (field === 'debit_amount') {
+        updated.credit_amount = value;
+      } else if (field === 'credit_amount') {
+        updated.debit_amount = value;
+      }
+      
+      return updated;
+    });
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex justify-between items-center">
+        <h1 className="text-4xl font-bold text-slate-900">All Transactions</h1>
+        <div className="flex gap-2">
+          <Button onClick={() => navigate('/add-transaction')}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Transaction
+          </Button>
+          <Button variant="outline" onClick={() => navigate('/')}>
+            ← Back to Dashboard
+          </Button>
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Transaction History ({transactions.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {transactions.map((transaction) => (
+              <div key={transaction.id} className="flex justify-between items-center p-4 border rounded-lg hover:shadow-md transition-shadow">
+                <div className="flex-1">
+                  <p className="font-medium">{transaction.narration}</p>
+                  <p className="text-sm text-slate-500">
+                    {new Date(transaction.date).toLocaleDateString('en-IN')}
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    {transaction.entries.map(e => e.account_name).join(' → ')}
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <p className="font-bold">{formatIndianCurrency(transaction.total_debit)}</p>
+                  </div>
+                  
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" className="h-8 w-8 p-0">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => handleEditTransaction(transaction)}>
+                        <Edit2 className="mr-2 h-4 w-4" />
+                        Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem 
+                        onClick={() => setDeleteConfirmTransaction(transaction)}
+                        className="text-red-600"
+                      >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Edit Transaction Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Transaction</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="edit-narration">Narration</Label>
+              <Textarea
+                id="edit-narration"
+                value={editFormData.narration}
+                onChange={(e) => handleInputChange('narration', e.target.value)}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Debit Side */}
+              <div className="space-y-4 p-4 border border-blue-200 rounded-lg bg-blue-50">
+                <h3 className="font-semibold text-blue-800">Debit</h3>
+                
+                <div>
+                  <Label>Account</Label>
+                  <Select value={editFormData.debit_account_id} onValueChange={(value) => handleInputChange('debit_account_id', value)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((account) => (
+                        <SelectItem key={account.id} value={account.id}>
+                          {account.name} ({account.category})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label>Amount</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={editFormData.debit_amount}
+                    onChange={(e) => handleInputChange('debit_amount', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Credit Side */}
+              <div className="space-y-4 p-4 border border-red-200 rounded-lg bg-red-50">
+                <h3 className="font-semibold text-red-800">Credit</h3>
+                
+                <div>
+                  <Label>Account</Label>
+                  <Select value={editFormData.credit_account_id} onValueChange={(value) => handleInputChange('credit_account_id', value)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((account) => (
+                        <SelectItem key={account.id} value={account.id}>
+                          {account.name} ({account.category})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label>Amount</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={editFormData.credit_amount}
+                    onChange={(e) => handleInputChange('credit_amount', e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <Button onClick={handleUpdateTransaction} className="flex-1">
+                Save Changes
+              </Button>
+              <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteConfirmTransaction} onOpenChange={() => setDeleteConfirmTransaction(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Transaction</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this transaction? This will reverse its effects on account balances and cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => handleDeleteTransaction(deleteConfirmTransaction.id)}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Delete Transaction
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+};
+
 // Main App Component
 function App() {
   return (
@@ -592,7 +1301,7 @@ function App() {
         <div className="container mx-auto px-4 py-8">
           {/* Navigation */}
           <nav className="mb-8">
-            <div className="flex gap-4">
+            <div className="flex gap-4 flex-wrap">
               <Link to="/" className="text-emerald-600 hover:text-emerald-700 font-medium" data-testid="nav-dashboard">
                 Dashboard
               </Link>
@@ -602,6 +1311,9 @@ function App() {
               <Link to="/add-transaction" className="text-slate-600 hover:text-slate-700 font-medium" data-testid="nav-add-transaction">
                 Add Transaction
               </Link>
+              <Link to="/transactions" className="text-slate-600 hover:text-slate-700 font-medium" data-testid="nav-transactions">
+                All Transactions
+              </Link>
             </div>
           </nav>
 
@@ -609,6 +1321,8 @@ function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/add-transaction" element={<AddTransaction />} />
             <Route path="/accounts" element={<AccountsPage />} />
+            <Route path="/transactions" element={<TransactionsPage />} />
+            <Route path="/ledger/:accountId" element={<AccountLedger />} />
           </Routes>
         </div>
       </BrowserRouter>
