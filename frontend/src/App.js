@@ -1289,15 +1289,15 @@ const AccountsPage = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex justify-between items-center">
-        <h1 className="text-4xl font-bold text-slate-900">Accounts</h1>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setShowAddAccount(true)} data-testid="add-account-top-btn">
+    <div className="space-y-4 sm:space-y-8">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">Accounts</h1>
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Button variant="outline" onClick={() => setShowAddAccount(true)} data-testid="add-account-top-btn" className="w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" />
             Add Account
           </Button>
-          <Button variant="outline" onClick={() => navigate('/')} data-testid="back-to-dashboard-from-accounts-btn">
+          <Button variant="outline" onClick={() => navigate('/')} data-testid="back-to-dashboard-from-accounts-btn" className="w-full sm:w-auto">
             ← Back to Dashboard
           </Button>
         </div>
