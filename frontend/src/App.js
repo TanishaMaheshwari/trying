@@ -1272,12 +1272,23 @@ const CategoriesPage = () => {
 const SettingsPage = () => {
   const [settings, setSettings] = useState({
     theme: 'light',
-    drLabel: 'Debit',
-    crLabel: 'Credit',
+    drLabel: 'debit-credit',
+    language: 'english'
+  });
+  const [tempSettings, setTempSettings] = useState({
+    theme: 'light',
+    drLabel: 'debit-credit',
     language: 'english'
   });
   const [books, setBooks] = useState([
     { id: '1', name: 'NS Cashbook', isActive: true }
+  ]);
+  const [showCreateBook, setShowCreateBook] = useState(false);
+  const [showRecycleBin, setShowRecycleBin] = useState(false);
+  const [newBookName, setNewBookName] = useState('');
+  const [recycleBinItems, setRecycleBinItems] = useState([
+    { id: '1', name: 'Deleted Account 1', type: 'Account', deletedDate: '2025-01-01', daysLeft: 25 },
+    { id: '2', name: 'Old Transaction', type: 'Transaction', deletedDate: '2025-01-05', daysLeft: 21 }
   ]);
   const navigate = useNavigate();
 
@@ -1293,6 +1304,62 @@ const SettingsPage = () => {
     { value: 'hindi', label: 'हिंदी' },
     { value: 'hinglish', label: 'Hinglish' }
   ];
+
+  const saveAppearanceSettings = () => {
+    setSettings(prev => ({ 
+      ...prev, 
+      theme: tempSettings.theme, 
+      language: tempSettings.language 
+    }));
+    alert('Appearance settings saved successfully!');
+  };
+
+  const saveTranslationSettings = () => {
+    setSettings(prev => ({ 
+      ...prev, 
+      drLabel: tempSettings.drLabel 
+    }));
+    alert('Translation settings saved successfully!');
+  };
+
+  const createNewBook = () => {
+    if (newBookName.trim()) {
+      const newBook = {
+        id: (books.length + 1).toString(),
+        name: newBookName,
+        isActive: false
+      };
+      setBooks(prev => [...prev, newBook]);
+      setNewBookName('');
+      setShowCreateBook(false);
+      alert('Book created successfully!');
+    }
+  };
+
+  const switchBook = (bookId) => {
+    setBooks(prev => prev.map(book => ({
+      ...book,
+      isActive: book.id === bookId
+    })));
+  };
+
+  const deleteBook = (bookId) => {
+    if (window.confirm('Are you sure you want to delete this book?')) {
+      setBooks(prev => prev.filter(book => book.id !== bookId));
+    }
+  };
+
+  const restoreItem = (itemId) => {
+    setRecycleBinItems(prev => prev.filter(item => item.id !== itemId));
+    alert('Item restored successfully!');
+  };
+
+  const permanentDeleteItem = (itemId) => {
+    if (window.confirm('Permanently delete this item? This cannot be undone.')) {
+      setRecycleBinItems(prev => prev.filter(item => item.id !== itemId));
+      alert('Item permanently deleted!');
+    }
+  };
 
   return (
     <div className="space-y-8">
