@@ -581,6 +581,87 @@ async def delete_book(book_id: str):
         "categories_deleted": categories_deleted.deleted_count
     }
 
+# Clear book data route
+@api_router.post("/books/{book_id}/clear")
+async def clear_book_data(book_id: str, reset_with_sample: bool = False):
+    # Delete all accounts, transactions, and categories for this book
+    accounts_deleted = await db.accounts.delete_many({"bookId": book_id})
+    transactions_deleted = await db.transactions.delete_many({"bookId": book_id})
+    categories_deleted = await db.categories.delete_many({"bookId": book_id})
+    
+    result = {
+        "message": f"Book {book_id} data cleared successfully",
+        "accounts_deleted": accounts_deleted.deleted_count,
+        "transactions_deleted": transactions_deleted.deleted_count,
+        "categories_deleted": categories_deleted.deleted_count
+    }
+    
+    # If reset with sample data is requested, create sample accounts and transactions
+    if reset_with_sample:
+        # Create sample categories
+        sample_categories = [
+            {"id": str(uuid.uuid4()), "name": "Capital", "bookId": book_id, "created_at": datetime.now(timezone.utc)},
+            {"id": str(uuid.uuid4()), "name": "Party", "bookId": book_id, "created_at": datetime.now(timezone.utc)},
+            {"id": str(uuid.uuid4()), "name": "Cash", "bookId": book_id, "created_at": datetime.now(timezone.utc)},
+            {"id": str(uuid.uuid4()), "name": "Bank", "bookId": book_id, "created_at": datetime.now(timezone.utc)},
+        ]
+        
+        for category in sample_categories:
+            await db.categories.insert_one(prepare_for_mongo(category))
+        
+        # Create sample accounts
+        sample_accounts = [
+            {
+                "id": str(uuid.uuid4()),
+                "name": "Cash in Hand",
+                "category": "Cash",
+                "opening_balance": 50000.0,
+                "opening_balance_type": "Dr",
+                "current_balance": 50000.0,
+                "bookId": book_id,
+                "created_at": datetime.now(timezone.utc)
+            },
+            {
+                "id": str(uuid.uuid4()),
+                "name": "SBI Bank Account",
+                "category": "Bank",
+                "opening_balance": 100000.0,
+                "opening_balance_type": "Dr",
+                "current_balance": 100000.0,
+                "bookId": book_id,
+                "created_at": datetime.now(timezone.utc)
+            },
+            {
+                "id": str(uuid.uuid4()),
+                "name": "Rajesh Kumar",
+                "category": "Party",
+                "opening_balance": 0.0,
+                "opening_balance_type": "Dr",
+                "current_balance": 0.0,
+                "bookId": book_id,
+                "created_at": datetime.now(timezone.utc)
+            },
+            {
+                "id": str(uuid.uuid4()),
+                "name": "Owner Capital",
+                "category": "Capital",
+                "opening_balance": 150000.0,
+                "opening_balance_type": "Cr",
+                "current_balance": 150000.0,
+                "bookId": book_id,
+                "created_at": datetime.now(timezone.utc)
+            }
+        ]
+        
+        for account in sample_accounts:
+            await db.accounts.insert_one(prepare_for_mongo(account))
+        
+        result["sample_data_created"] = True
+        result["sample_accounts_created"] = len(sample_accounts)
+        result["sample_categories_created"] = len(sample_categories)
+    
+    return result
+
 # Include the router in the main app
 app.include_router(api_router)
 
