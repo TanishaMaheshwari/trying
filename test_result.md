@@ -146,6 +146,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "🎯 COMPLETE TRANSACTION ENTRY AND LEDGER BALANCE FIX VERIFIED! Final comprehensive testing confirms the complete fix requested in review: ✅ Transaction entry logic correct: FROM account gets CREDIT entry (money out), TO account gets DEBIT entry (money in) ✅ Cash account balance DECREASES when money goes FROM Cash (500,000 → 484,300) ✅ Cash ledger shows CREDIT entries (right side) for outgoing transactions ✅ Party accounts show INCREASING balances when money comes TO them ✅ Party ledgers show DEBIT entries (left side) for incoming transactions ✅ Running balance calculations in ledger are accurate ✅ Transaction update/delete reversal logic fixed ✅ Separate narration functionality working correctly. All 69 API tests passed. Double-entry accounting principles fully maintained. System production-ready."
+        - working: true
+          agent: "testing"
+          comment: "🎯 CRITICAL DOUBLE-ENTRY LEDGER SIDE ISSUE COMPLETELY RESOLVED! Comprehensive testing of user-reported issue where DAGA JI ledger showed transactions in CREDIT column instead of DEBIT column: ✅ Created transaction FROM 'CASH SEPT' TO 'DAGA JI' for ₹5,000 ✅ DAGA JI ledger correctly shows DEBIT entry (left side, debit_amount=5000, credit_amount=0) - money coming IN ✅ CASH SEPT ledger correctly shows CREDIT entry (right side, debit_amount=0, credit_amount=5000) - money going OUT ✅ Second transaction (₹3,700) also correctly shows proper ledger sides ✅ Transaction entry logic is correct: FROM account gets CREDIT entry, TO account gets DEBIT entry ✅ User-reported ledger side issue is completely resolved ✅ System maintains proper double-entry bookkeeping principles. All 76 comprehensive API tests passed including the specific DAGA JI scenario. System production-ready."
 
   - task: "Account management system"
     implemented: true
