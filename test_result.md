@@ -177,6 +177,42 @@ backend:
           agent: "main"
           comment: "Complete transaction history with running balances and export functionality"
 
+  - task: "Separate narration functionality"
+    implemented: false
+    working: false
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "CRITICAL BUG: When using separate narration option, debit_narration and credit_narration are not stored/displayed correctly. Backend Transaction model needs debit_narration and credit_narration fields. Ledger should show account-specific narration based on which account's ledger is being viewed."
+
+  - task: "Delete all data functionality"
+    implemented: false
+    working: false
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Need to add endpoint to delete all transactions, accounts, and categories for a specific book, with option to reset with sample data."
+
+  - task: "Currency icon replacement"
+    implemented: false
+    working: false
+    file: "frontend/src/App.js"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Replace DollarSign lucide icon with Indian Rupee icon in dashboard. Currency formatting already uses ₹ symbol."
+
 frontend:
   - task: "Multi-book selector and management"
     implemented: true
