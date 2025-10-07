@@ -935,6 +935,240 @@ class BookkeepingAPITester:
         
         return True
 
+    def test_double_entry_ledger_side_issue(self):
+        """CRITICAL TEST: Verify double-entry ledger entries appear on correct side (debit/credit columns)"""
+        print("\n🔥 CRITICAL DOUBLE-ENTRY LEDGER SIDE TEST")
+        print("=" * 80)
+        print("Testing user-reported issue: DAGA JI ledger shows transactions in CREDIT column")
+        print("when they should be in DEBIT column (money coming TO DAGA JI FROM CASH SEPT)")
+        print("Expected behavior: FROM account gets CREDIT entry, TO account gets DEBIT entry")
+        
+        # Step 1: Create CASH SEPT account
+        print("\n📝 Step 1: Creating CASH SEPT account...")
+        success, cash_sept_response = self.run_test(
+            "Create CASH SEPT Account",
+            "POST",
+            "accounts",
+            200,
+            data={
+                "name": "CASH SEPT", 
+                "category": "Cash",
+                "opening_balance": 50000.0,
+                "opening_balance_type": "Dr"
+            }
+        )
+        
+        if not success or 'id' not in cash_sept_response:
+            print("❌ CRITICAL FAILURE: Could not create CASH SEPT account")
+            return False
+            
+        cash_sept_id = cash_sept_response['id']
+        print(f"✅ CASH SEPT account created with ID: {cash_sept_id}")
+        
+        # Step 2: Create DAGA JI account
+        print("\n📝 Step 2: Creating DAGA JI account...")
+        success, daga_ji_response = self.run_test(
+            "Create DAGA JI Account",
+            "POST",
+            "accounts",
+            200,
+            data={
+                "name": "DAGA JI", 
+                "category": "Party",
+                "opening_balance": 0.0,
+                "opening_balance_type": "Dr"
+            }
+        )
+        
+        if not success or 'id' not in daga_ji_response:
+            print("❌ CRITICAL FAILURE: Could not create DAGA JI account")
+            return False
+            
+        daga_ji_id = daga_ji_response['id']
+        print(f"✅ DAGA JI account created with ID: {daga_ji_id}")
+        
+        # Step 3: Create transaction FROM "CASH SEPT" TO "DAGA JI" for ₹5,000
+        print("\n📝 Step 3: Creating transaction FROM CASH SEPT TO DAGA JI (₹5,000)...")
+        success, transaction_response = self.run_test(
+            "Transaction: CASH SEPT → DAGA JI (₹5,000)",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "Payment to DAGA JI from CASH SEPT",
+                "debit_account_id": cash_sept_id,  # FROM account (debit_account_id)
+                "debit_amount": 5000.0,
+                "credit_account_id": daga_ji_id,  # TO account (credit_account_id)
+                "credit_amount": 5000.0
+            }
+        )
+        
+        if not success:
+            print("❌ CRITICAL FAILURE: Could not create transaction")
+            return False
+            
+        transaction_id = transaction_response['id']
+        print(f"✅ Transaction created successfully with ID: {transaction_id}")
+        
+        # Step 4: Test DAGA JI ledger - should show DEBIT entry (left side, money coming IN)
+        print("\n📝 Step 4: Testing DAGA JI ledger - should show DEBIT entry (left side)...")
+        success, daga_ji_ledger = self.run_test(
+            "Get DAGA JI Account Ledger",
+            "GET",
+            f"accounts/{daga_ji_id}/ledger",
+            200
+        )
+        
+        if not success:
+            print("❌ CRITICAL FAILURE: Could not retrieve DAGA JI account ledger")
+            return False
+            
+        # Find the transaction entry in DAGA JI ledger
+        ledger_entries = daga_ji_ledger.get('ledger_entries', [])
+        daga_ji_entry = None
+        
+        for entry in ledger_entries:
+            if entry.get('transaction_id') == transaction_id:
+                daga_ji_entry = entry
+                break
+                
+        if not daga_ji_entry:
+            print("❌ CRITICAL FAILURE: Transaction not found in DAGA JI ledger")
+            return False
+            
+        daga_ji_debit = daga_ji_entry.get('debit_amount', 0)
+        daga_ji_credit = daga_ji_entry.get('credit_amount', 0)
+        
+        print(f"   DAGA JI ledger entry:")
+        print(f"   - Debit amount (left side): ₹{daga_ji_debit}")
+        print(f"   - Credit amount (right side): ₹{daga_ji_credit}")
+        
+        # DAGA JI should have DEBIT entry (money coming IN)
+        daga_ji_correct = (daga_ji_debit == 5000.0 and daga_ji_credit == 0.0)
+        
+        if daga_ji_correct:
+            print("✅ DAGA JI ledger CORRECTLY shows DEBIT entry (left side)")
+            print("   ✅ Money coming TO DAGA JI appears as DEBIT (left column)")
+        else:
+            print("❌ DAGA JI ledger INCORRECTLY shows entry side")
+            print(f"   ❌ Expected: Debit ₹5,000, Credit ₹0")
+            print(f"   ❌ Actual: Debit ₹{daga_ji_debit}, Credit ₹{daga_ji_credit}")
+            print("   ❌ This is the EXACT BUG reported by user!")
+        
+        # Step 5: Test CASH SEPT ledger - should show CREDIT entry (right side, money going OUT)
+        print("\n📝 Step 5: Testing CASH SEPT ledger - should show CREDIT entry (right side)...")
+        success, cash_sept_ledger = self.run_test(
+            "Get CASH SEPT Account Ledger",
+            "GET",
+            f"accounts/{cash_sept_id}/ledger",
+            200
+        )
+        
+        if not success:
+            print("❌ CRITICAL FAILURE: Could not retrieve CASH SEPT account ledger")
+            return False
+            
+        # Find the transaction entry in CASH SEPT ledger
+        ledger_entries = cash_sept_ledger.get('ledger_entries', [])
+        cash_sept_entry = None
+        
+        for entry in ledger_entries:
+            if entry.get('transaction_id') == transaction_id:
+                cash_sept_entry = entry
+                break
+                
+        if not cash_sept_entry:
+            print("❌ CRITICAL FAILURE: Transaction not found in CASH SEPT ledger")
+            return False
+            
+        cash_sept_debit = cash_sept_entry.get('debit_amount', 0)
+        cash_sept_credit = cash_sept_entry.get('credit_amount', 0)
+        
+        print(f"   CASH SEPT ledger entry:")
+        print(f"   - Debit amount (left side): ₹{cash_sept_debit}")
+        print(f"   - Credit amount (right side): ₹{cash_sept_credit}")
+        
+        # CASH SEPT should have CREDIT entry (money going OUT)
+        cash_sept_correct = (cash_sept_debit == 0.0 and cash_sept_credit == 5000.0)
+        
+        if cash_sept_correct:
+            print("✅ CASH SEPT ledger CORRECTLY shows CREDIT entry (right side)")
+            print("   ✅ Money going FROM CASH SEPT appears as CREDIT (right column)")
+        else:
+            print("❌ CASH SEPT ledger INCORRECTLY shows entry side")
+            print(f"   ❌ Expected: Debit ₹0, Credit ₹5,000")
+            print(f"   ❌ Actual: Debit ₹{cash_sept_debit}, Credit ₹{cash_sept_credit}")
+        
+        # Step 6: Test another transaction with ₹3,700 to verify consistency
+        print("\n📝 Step 6: Creating second transaction FROM CASH SEPT TO DAGA JI (₹3,700)...")
+        success, transaction2_response = self.run_test(
+            "Transaction 2: CASH SEPT → DAGA JI (₹3,700)",
+            "POST",
+            "transactions",
+            200,
+            data={
+                "narration": "Second payment to DAGA JI from CASH SEPT",
+                "debit_account_id": cash_sept_id,
+                "debit_amount": 3700.0,
+                "credit_account_id": daga_ji_id,
+                "credit_amount": 3700.0
+            }
+        )
+        
+        if success:
+            transaction2_id = transaction2_response['id']
+            print(f"✅ Second transaction created with ID: {transaction2_id}")
+            
+            # Check DAGA JI ledger again
+            success, daga_ji_ledger2 = self.run_test("Get DAGA JI Ledger After 2nd Transaction", "GET", f"accounts/{daga_ji_id}/ledger", 200)
+            if success:
+                ledger_entries2 = daga_ji_ledger2.get('ledger_entries', [])
+                second_entry = None
+                
+                for entry in ledger_entries2:
+                    if entry.get('transaction_id') == transaction2_id:
+                        second_entry = entry
+                        break
+                
+                if second_entry:
+                    second_debit = second_entry.get('debit_amount', 0)
+                    second_credit = second_entry.get('credit_amount', 0)
+                    print(f"   Second transaction in DAGA JI ledger: Debit ₹{second_debit}, Credit ₹{second_credit}")
+                    
+                    if second_debit == 3700.0 and second_credit == 0.0:
+                        print("✅ Second transaction also correctly shows as DEBIT entry")
+                    else:
+                        print("❌ Second transaction incorrectly shows entry side")
+        
+        # Store account IDs for cleanup
+        self.created_accounts.extend([cash_sept_id, daga_ji_id])
+        
+        # Final assessment
+        print("\n" + "=" * 80)
+        print("🔍 DOUBLE-ENTRY LEDGER SIDE TEST RESULTS:")
+        print("=" * 80)
+        
+        overall_success = daga_ji_correct and cash_sept_correct
+        
+        if overall_success:
+            print("🎉 DOUBLE-ENTRY LEDGER SIDE ISSUE COMPLETELY FIXED!")
+            print("✅ DAGA JI ledger correctly shows DEBIT entries (left side) for incoming money")
+            print("✅ CASH SEPT ledger correctly shows CREDIT entries (right side) for outgoing money")
+            print("✅ Transaction entry logic is correct: FROM account gets CREDIT, TO account gets DEBIT")
+            print("✅ User-reported ledger side issue is resolved")
+            print("✅ System maintains proper double-entry bookkeeping principles")
+        else:
+            print("❌ DOUBLE-ENTRY LEDGER SIDE ISSUE STILL EXISTS!")
+            if not daga_ji_correct:
+                print("❌ DAGA JI ledger shows entries on wrong side (CREDIT instead of DEBIT)")
+                print("   This is the EXACT issue reported by the user!")
+            if not cash_sept_correct:
+                print("❌ CASH SEPT ledger shows entries on wrong side (DEBIT instead of CREDIT)")
+            print("❌ Transaction entry creation logic needs to be fixed")
+            print("❌ System violates double-entry bookkeeping principles")
+        
+        return overall_success
+
     def test_user_reported_ledger_balance_bug(self):
         """CRITICAL TEST: Verify the exact user-reported ledger balance calculation bug is fixed"""
         print("\n🔥 CRITICAL USER-REPORTED LEDGER BALANCE BUG TEST")
