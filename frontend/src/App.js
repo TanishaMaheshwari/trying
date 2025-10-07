@@ -773,12 +773,12 @@ const AddTransaction = () => {
             {!formData.use_split_entry ? (
               // Simple Entry Mode
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Debit Side */}
+                {/* From Side */}
                 <div className="space-y-4 p-4 border border-blue-200 rounded-lg bg-blue-50">
-                  <h3 className="font-semibold text-blue-800">Debit</h3>
+                  <h3 className="font-semibold text-blue-800">From Account</h3>
                   
                   <div>
-                    <Label htmlFor="debit-account">Account</Label>
+                    <Label htmlFor="debit-account">From Account</Label>
                     <div className="relative">
                       <Input
                         id="debit-account-input"
