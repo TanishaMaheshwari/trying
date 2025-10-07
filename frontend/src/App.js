@@ -751,20 +751,20 @@ const AddTransaction = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="debit-narration">Debit Account Narration</Label>
+                    <Label htmlFor="debit-narration">From Account Narration</Label>
                     <Textarea
                       id="debit-narration"
-                      placeholder="Narration for debit account..."
+                      placeholder="Narration for from account..."
                       value={formData.debit_narration}
                       onChange={(e) => setFormData(prev => ({ ...prev, debit_narration: e.target.value }))}
                       data-testid="debit-narration-input"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="credit-narration">Credit Account Narration</Label>
+                    <Label htmlFor="credit-narration">To Account Narration</Label>
                     <Textarea
                       id="credit-narration"
-                      placeholder="Narration for credit account..."
+                      placeholder="Narration for to account..."
                       value={formData.credit_narration}
                       onChange={(e) => setFormData(prev => ({ ...prev, credit_narration: e.target.value }))}
                       data-testid="credit-narration-input"
